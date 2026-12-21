@@ -61,7 +61,6 @@ services:
     # As migrações rodam no build: o plano gratuito não tem comando antes do deploy. Se falharem,
     # o deploy para e a versão anterior continua no ar.
     buildCommand: >-
-      corepack enable &&
       pnpm install --frozen-lockfile &&
       pnpm turbo run build --filter=@linkediner/api --filter=@linkediner/worker &&
       pnpm db:migrate
