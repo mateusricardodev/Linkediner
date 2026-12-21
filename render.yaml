@@ -48,6 +48,9 @@ envVarGroups:
         value: free
 
 services:
+  # Um serviço só, no plano gratuito: o Render não tem worker gratuito, então a API e o worker
+  # rodam juntos (scripts/render-start.sh). Sem acesso por 15 minutos, os dois dormem: os jobs
+  # esperam na fila e as tarefas agendadas rodam quando o site acorda.
   - type: web
     name: linkediner-api
     runtime: node
@@ -60,9 +63,9 @@ services:
     buildCommand: >-
       corepack enable &&
       pnpm install --frozen-lockfile &&
-      pnpm turbo run build --filter=@linkediner/api &&
+      pnpm turbo run build --filter=@linkediner/api --filter=@linkediner/worker &&
       pnpm db:migrate
-    startCommand: node apps/api/dist/main.js
+    startCommand: bash scripts/render-start.sh
     healthCheckPath: /health
     envVars:
       - fromGroup: linkediner-shared
@@ -71,21 +74,6 @@ services:
       # O Render entrega a porta em PORT.
       - key: API_PORT
         value: '10000'
-
-  - type: worker
-    name: linkediner-worker
-    runtime: node
-    region: virginia
-    # O Render não tem plano gratuito para workers.
-    plan: starter
-    branch: main
-    autoDeploy: true
-    buildCommand: >-
-      corepack enable &&
-      pnpm install --frozen-lockfile &&
-      pnpm turbo run build --filter=@linkediner/worker
-    startCommand: node apps/worker/dist/main.js
-    envVars:
-      - fromGroup: linkediner-shared
+      # 512 MB para os dois processos.
       - key: WORKER_CONCURRENCY
         value: '2'
