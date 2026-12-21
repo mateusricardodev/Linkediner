@@ -75,12 +75,12 @@ O CI roda lint, typecheck, testes de unidade, integração e arquitetura em todo
 - API e worker num PaaS de containers (Fly.io, Railway ou Render);
 - web na Vercel ou no mesmo PaaS.
 
-**Ambiente público atual (staging):** web na Vercel, API e worker no Render ([`render.yaml`](../../render.yaml)), Postgres no Neon e storage no Cloudflare R2, todos nos EUA (leste). Dados só sintéticos, como todo staging.
+**Ambiente público atual (staging):** web na Vercel, API e worker num serviço só do Render (plano gratuito, `scripts/render-start.sh`) ([`render.yaml`](../../render.yaml)), Postgres no Neon e storage no Cloudflare R2, todos nos EUA (leste). Dados só sintéticos, como todo staging.
 
 - **Um domínio só:** a Vercel repassa `/v1/*` para a API (`API_PROXY_TARGET`, em `apps/web/next.config.ts`). Assim o cookie de sessão é do próprio site. Com a API em outro domínio, o navegador bloquearia o cookie. Por isso `WEB_ORIGIN`, `API_PUBLIC_URL` e `NEXT_PUBLIC_API_URL` recebem o endereço do site, e os retornos de OAuth ficam em `{site}/v1/auth/callback/{provedor}`.
 - **Banco junto com o código:** cada merge na `main` dispara o deploy na Vercel e no Render. O build da API roda `pnpm db:migrate` antes de subir a versão nova. Se a migração falhar, o deploy para e a versão anterior continua no ar. As migrações seguem a regra de expandir e depois contrair, porque o worker pode subir alguns segundos antes ou depois da API.
 - **Neon:** use a conexão direta (host sem `-pooler`), porque o pg-boss precisa de sessão. O worker consulta a fila o tempo todo e mantém o banco acordado: acompanhe as horas de computação do plano.
-- **API no plano gratuito do Render:** ela dorme após 15 minutos sem acesso, e a primeira requisição depois disso leva perto de um minuto. O worker não tem plano gratuito.
+- **Plano gratuito do Render:** o Render não tem worker gratuito, então a API e o worker sobem juntos no mesmo serviço. Depois de 15 minutos sem acesso, os dois dormem: a primeira requisição leva perto de um minuto, os jobs esperam na fila e as tarefas agendadas só rodam com o serviço acordado. Para separar, volte a ter um serviço `worker` pago no `render.yaml`.
 
 Variáveis do projeto na Vercel (diretório raiz `apps/web`): `API_PROXY_TARGET` com a URL da API no Render, `NEXT_PUBLIC_API_URL` com a URL do site e `NEXT_PUBLIC_STORAGE_URL` com a origem do R2. As do Render estão listadas no `render.yaml`; os segredos são preenchidos no painel.
 
