@@ -1,0 +1,91 @@
+# Blueprint do Render: API e worker (docs/arquitetura/08-operacao.md, seção 20).
+# O site fica na Vercel, que repassa /v1/* para a API: para o navegador, tudo é um domínio só
+# e o cookie de sessão é próprio do site.
+# Valores com sync: false são segredos: preencha no painel do Render, nunca neste arquivo.
+
+envVarGroups:
+  - name: linkediner-shared
+    envVars:
+      # staging: dados sintéticos, provedor de IA fake ou Gemini gratuito (ADR 0004).
+      # Produção exige IA paga e revisão jurídica das fontes de vagas.
+      - key: NODE_ENV
+        value: staging
+      - key: LOG_LEVEL
+        value: info
+      # Conexão direta do Neon (sem "-pooler" no host): o pg-boss precisa de sessão.
+      - key: DATABASE_URL
+        sync: false
+      # Endereço do site na Vercel, por exemplo https://linkediner.vercel.app
+      - key: WEB_ORIGIN
+        sync: false
+      # O mesmo endereço do site: as rotas /v1 chegam pela Vercel.
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: LOG_PSEUDONYM_SECRET
+        generateValue: true
+      # 32 bytes em base64 (openssl rand -base64 32). Guarde uma cópia fora do Render:
+      # perder este valor torna ilegíveis os dados de todos os usuários.
+      - key: DATA_MASTER_KEY
+        sync: false
+      # Cloudflare R2: https://<account-id>.r2.cloudflarestorage.com
+      - key: STORAGE_ENDPOINT
+        sync: false
+      - key: STORAGE_REGION
+        value: auto
+      - key: STORAGE_BUCKET
+        value: linkediner-documents
+      - key: STORAGE_KEYS_BUCKET
+        value: linkediner-keys
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
+        sync: false
+      - key: AI_PROVIDER
+        value: fake
+      - key: AI_TIER
+        value: free
+
+services:
+  - type: web
+    name: linkediner-api
+    runtime: node
+    region: virginia
+    plan: free
+    branch: main
+    autoDeploy: true
+    # As migrações rodam no build: o plano gratuito não tem comando antes do deploy. Se falharem,
+    # o deploy para e a versão anterior continua no ar.
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile &&
+      pnpm turbo run build --filter=@linkediner/api &&
+      pnpm db:migrate
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: linkediner-shared
+      - key: API_HOST
+        value: 0.0.0.0
+      # O Render entrega a porta em PORT.
+      - key: API_PORT
+        value: '10000'
+
+  - type: worker
+    name: linkediner-worker
+    runtime: node
+    region: virginia
+    # O Render não tem plano gratuito para workers.
+    plan: starter
+    branch: main
+    autoDeploy: true
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile &&
+      pnpm turbo run build --filter=@linkediner/worker
+    startCommand: node apps/worker/dist/main.js
+    envVars:
+      - fromGroup: linkediner-shared
+      - key: WORKER_CONCURRENCY
+        value: '2'
