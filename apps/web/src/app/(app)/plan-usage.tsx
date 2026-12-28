@@ -31,7 +31,7 @@ export function PlanUsage() {
             aria-valuemax={limit}
             aria-valuenow={used}
           >
-            <span style={{ width: `${Math.min(used / limit, 1) * 100}%` }} />
+            <span className="bar-grow" style={{ width: `${Math.min(used / limit, 1) * 100}%` }} />
           </span>
           <span className={styles.planText}>
             {used} de {limit} {limit === 1 ? 'análise' : 'análises'} este mês

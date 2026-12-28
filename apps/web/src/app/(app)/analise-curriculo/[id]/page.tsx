@@ -1,6 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
+import { SheetShell } from '../../../../components/app/sheet-shell';
 import { AnalysisReport } from '../../../../components/analysis/analysis-report';
 import {
   RESUME_SECTION_HINTS,
@@ -12,16 +13,23 @@ import type { ResumeAnalysis, ResumeAnalysisSection } from '../../../../lib/type
 export default function ResumeAnalysisPage() {
   const { id } = useParams<{ id: string }>();
   return (
-    <AnalysisReport<ResumeAnalysisSection, ResumeAnalysis>
-      id={id}
-      endpoint="/v1/resume-analyses"
-      listHref="/analise-curriculo"
-      subject="currículo"
-      labels={RESUME_SECTION_LABELS}
-      hints={RESUME_SECTION_HINTS}
-      failureMessage={resumeFailureMessage}
-      anotherLabel="Analisar outro currículo"
-      defaultOpen="ats"
-    />
+    <SheetShell
+      title="Análise"
+      closeHref="/analise-curriculo"
+      closeLabel="Voltar para as análises de currículo"
+      wide
+    >
+      <AnalysisReport<ResumeAnalysisSection, ResumeAnalysis>
+        id={id}
+        endpoint="/v1/resume-analyses"
+        listHref="/analise-curriculo"
+        subject="currículo"
+        labels={RESUME_SECTION_LABELS}
+        hints={RESUME_SECTION_HINTS}
+        failureMessage={resumeFailureMessage}
+        anotherLabel="Analisar outro currículo"
+        defaultOpen="ats"
+      />
+    </SheetShell>
   );
 }

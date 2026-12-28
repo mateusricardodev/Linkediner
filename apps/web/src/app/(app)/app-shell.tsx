@@ -1,10 +1,13 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
+import { MobileTabBar, Sidebar } from '../../components/app/tab-bar';
+import { isSheet } from '../../components/app/navigation';
+import { TabContent } from '../../components/app/tab-content';
 import { Button, Notice } from '../../components/ui';
 import { api } from '../../lib/api';
+import { SEEN_KEY } from '../../lib/theme';
 import type { Me } from '../../lib/types';
 import { useResource } from '../../lib/use-resource';
 import styles from './app-shell.module.css';
@@ -19,79 +22,17 @@ export function useMe(): Me {
   return me;
 }
 
-interface NavItem {
-  href: string;
-  label: string;
-  icon: string;
+const SignOutContext = createContext<{ signOut: () => void; leaving: boolean } | null>(null);
+
+/** Sair da conta: na barra lateral (computador) e na aba Mais (celular). */
+export function useSignOut() {
+  const value = use(SignOutContext);
+  if (!value) throw new Error('useSignOut fora da área logada.');
+  return value;
 }
 
-const NAV: NavItem[] = [
-  {
-    href: '/inicio',
-    label: 'Início',
-    icon: 'M4 11.5 12 4l8 7.5M6 10v9a1 1 0 0 0 1 1h3.5v-5.5h3V20H17a1 1 0 0 0 1-1v-9',
-  },
-  {
-    href: '/analise-linkedin',
-    label: 'Análise de LinkedIn',
-    icon: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7',
-  },
-  {
-    href: '/analise-curriculo',
-    label: 'Análise de currículo',
-    icon: 'M7 3h7l4 4v6M14 3v4h4M6 21a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1M9 12h4M9 16h2M17.5 20.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM21 22l-1.7-1.7',
-  },
-  {
-    href: '/curriculo',
-    label: 'Gerar currículo',
-    icon: 'M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 3v4h4M12 11v6M9 14h6',
-  },
-  {
-    href: '/vagas',
-    label: 'Vagas',
-    icon: 'M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M3 13h18',
-  },
-  {
-    href: '/candidaturas',
-    label: 'Candidaturas',
-    icon: 'M9 5H7a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1H9V5ZM9 13l2 2 4-4',
-  },
-];
-
-/** O que é da pessoa fica no rodapé do menu, longe das ferramentas do dia a dia. */
-const NAV_ACCOUNT: NavItem[] = [
-  {
-    href: '/perfil',
-    label: 'Perfil',
-    icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20a7 7 0 0 1 14 0',
-  },
-];
-
-function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
-  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-  return (
-    <Link
-      href={item.href}
-      className={active ? `${styles.link} ${styles.active}` : styles.link}
-      aria-current={active ? 'page' : undefined}
-    >
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden
-      >
-        <path d={item.icon} />
-      </svg>
-      {item.label}
-    </Link>
-  );
-}
+/** Depois da primeira visita da sessão, anel e barras aparecem prontos (motion.css, data-seen). */
+const FIRST_VISIT_MS = 1500;
 
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -108,12 +49,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     else if (missingConsents) router.replace(`/consentimentos?next=${next}`);
   }, [unauthenticated, missingConsents, pathname, router]);
 
-  // No celular, o menu rola: a página atual precisa ficar à vista.
+  // Marca a primeira visita da sessão depois que as entradas animadas tiveram tempo de rodar.
+  const ready = Boolean(me);
   useEffect(() => {
-    document
-      .querySelector('nav [aria-current="page"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [pathname, me]);
+    if (!ready) return;
+    const timer = window.setTimeout(() => {
+      document.documentElement.dataset.seen = '';
+      try {
+        sessionStorage.setItem(SEEN_KEY, '1');
+      } catch {
+        /* sem armazenamento: anima de novo na próxima visita */
+      }
+    }, FIRST_VISIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
 
   async function signOut() {
     setLeaving(true);
@@ -137,38 +86,35 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Nada da área logada aparece antes de confirmar a sessão e os consentimentos.
   if (!me || missingConsents) return <div className={styles.blocked} aria-busy="true" />;
 
+  const sheet = isSheet(pathname);
   return (
     <MeContext value={me}>
-      <div className={styles.shell}>
-        <aside className={styles.sidebar}>
-          <div className={styles.brand}>
-            <span className={styles.mark} aria-hidden>
-              L
-            </span>
-            LinkedIner
-          </div>
-          <div className={styles.navArea}>
-            <nav className={styles.nav} aria-label="Principal">
-              {NAV.map((item) => (
-                <NavLink key={item.href} item={item} pathname={pathname} />
-              ))}
-            </nav>
-            <nav className={styles.navAccount} aria-label="Sua conta">
-              {NAV_ACCOUNT.map((item) => (
-                <NavLink key={item.href} item={item} pathname={pathname} />
-              ))}
-            </nav>
-          </div>
-          <PlanUsage />
-          <div className={styles.account}>
-            <span className={styles.accountName}>{me.user.name ?? me.user.email}</span>
-            <Button variant="plain" disabled={leaving} onClick={() => void signOut()}>
-              Sair
-            </Button>
-          </div>
-        </aside>
-        <main className={styles.content}>{children}</main>
-      </div>
+      <SignOutContext value={{ signOut: () => void signOut(), leaving }}>
+        <div className={styles.shell}>
+          {/* Película na cor do fundo sob a barra de status do iPhone. */}
+          <div aria-hidden className={styles.statusBar} />
+          <Sidebar
+            footer={
+              <>
+                <PlanUsage />
+                <div className={styles.account}>
+                  <span className={styles.accountName}>{me.user.name ?? me.user.email}</span>
+                  <Button variant="plain" disabled={leaving} onClick={() => void signOut()}>
+                    Sair
+                  </Button>
+                </div>
+              </>
+            }
+          />
+          <main
+            id="conteudo"
+            className={sheet ? `${styles.content} ${styles.sheet}` : styles.content}
+          >
+            <TabContent>{children}</TabContent>
+          </main>
+          {sheet ? null : <MobileTabBar />}
+        </div>
+      </SignOutContext>
     </MeContext>
   );
 }

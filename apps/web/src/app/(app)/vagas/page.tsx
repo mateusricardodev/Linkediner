@@ -9,7 +9,7 @@ import {
   ButtonLink,
   Field,
   Notice,
-  Skeleton,
+  ListSkeleton,
   SyntheticDataNotice,
   TextAreaField,
 } from '../../../components/ui';
@@ -19,6 +19,7 @@ import type { Job, Me, Recommendations } from '../../../lib/types';
 import { usePollWhile } from '../../../lib/use-poll';
 import { goalQuery, useGoal } from '../../../lib/use-goal';
 import { useResource } from '../../../lib/use-resource';
+import { SegmentedControl } from '../../../components/app/segmented-control';
 import { DiscoverySection } from './discovery-section';
 import { GoalPicker } from './goal-picker';
 import styles from './vagas.module.css';
@@ -50,6 +51,7 @@ export default function JobsPage() {
   const [applyUrl, setApplyUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<'match' | 'pending' | 'hidden'>('match');
 
   // A API lista da mais antiga para a mais nova.
   const all = [...(jobs.data ?? [])].reverse();
@@ -144,38 +146,68 @@ export default function JobsPage() {
         ) : null}
       </section>
 
-      {pending.length > 0 ? (
-        <section aria-labelledby="andamento" className={styles.section}>
-          <h2 id="andamento" className={styles.sectionTitle}>
-            Em andamento
-          </h2>
-          <ul className={styles.list} aria-live="polite">
-            {pending.map((job) => (
-              <li key={job.id}>
-                <Link href={`/vagas/${job.id}`} className={styles.jobLink}>
-                  <span className={styles.rowText}>
-                    <span className={styles.rowTitle}>{job.title ?? job.rawText.slice(0, 60)}</span>
-                    {job.status === 'failed' ? (
-                      <span className={styles.rowMeta}>{jobFailureMessage(job.failureCode)}</span>
-                    ) : null}
-                  </span>
-                  <Badge tone={JOB_STATUS[job.status].tone}>{JOB_STATUS[job.status].label}</Badge>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
       <section aria-labelledby="recomendadas" className={styles.section}>
         <h2 id="recomendadas" className={styles.sectionTitle}>
           Suas vagas
         </h2>
-        <GoalPicker goalState={goalState} />
-        {recommendations.error && !recommendations.data ? (
+        <SegmentedControl
+          label="Mostrar"
+          value={view}
+          onChange={setView}
+          segments={[
+            { id: 'match', label: 'Compatíveis' },
+            {
+              id: 'pending',
+              label: pending.length > 0 ? `Em andamento (${pending.length})` : 'Em andamento',
+            },
+            { id: 'hidden', label: hidden.length > 0 ? `Ocultas (${hidden.length})` : 'Ocultas' },
+          ]}
+        />
+        {view === 'pending' ? (
+          pending.length === 0 ? (
+            <p className={styles.empty}>Nenhuma vaga em análise agora.</p>
+          ) : (
+            <ul className={styles.list} aria-live="polite">
+              {pending.map((job) => (
+                <li key={job.id}>
+                  <Link href={`/vagas/${job.id}`} className={styles.jobLink}>
+                    <span className={styles.rowText}>
+                      <span className={styles.rowTitle}>
+                        {job.title ?? job.rawText.slice(0, 60)}
+                      </span>
+                      {job.status === 'failed' ? (
+                        <span className={styles.rowMeta}>{jobFailureMessage(job.failureCode)}</span>
+                      ) : null}
+                    </span>
+                    <Badge tone={JOB_STATUS[job.status].tone}>{JOB_STATUS[job.status].label}</Badge>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : view === 'hidden' ? (
+          hidden.length === 0 ? (
+            <p className={styles.empty}>Nenhuma vaga oculta.</p>
+          ) : (
+            <>
+              <p className={styles.footnote}>
+                Ocultas pela sua avaliação ou por uma candidatura enviada.
+              </p>
+              <ul className={styles.list}>
+                {hidden.map((job) => (
+                  <JobLink key={job.id} job={job}>
+                    <Badge tone="neutral">Oculta</Badge>
+                  </JobLink>
+                ))}
+              </ul>
+            </>
+          )
+        ) : null}
+        {view === 'match' ? <GoalPicker goalState={goalState} /> : null}
+        {view !== 'match' ? null : recommendations.error && !recommendations.data ? (
           <Notice tone="danger">{recommendations.error.message}</Notice>
         ) : !recommendations.data ? (
-          <Skeleton height={88} />
+          <ListSkeleton />
         ) : recommendations.data.items.length === 0 ? (
           <p className={styles.empty}>
             {hidden.length > 0
@@ -203,21 +235,6 @@ export default function JobsPage() {
             <p className={styles.footnote}>{recommendations.data.disclaimer}</p>
           </>
         )}
-        {hidden.length > 0 ? (
-          <details className={styles.hidden}>
-            <summary>
-              {hidden.length === 1 ? '1 vaga oculta' : `${hidden.length} vagas ocultas`}, por sua
-              avaliação ou candidatura enviada
-            </summary>
-            <ul className={styles.list}>
-              {hidden.map((job) => (
-                <JobLink key={job.id} job={job}>
-                  <Badge tone="neutral">Oculta</Badge>
-                </JobLink>
-              ))}
-            </ul>
-          </details>
-        ) : null}
       </section>
     </div>
   );
