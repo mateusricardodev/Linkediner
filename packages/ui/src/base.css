@@ -9,6 +9,15 @@
 html {
   color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
+  /* Âncoras rolam suave e param abaixo do cabeçalho fixo. */
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 :root[data-theme='light'] {
@@ -17,6 +26,12 @@ html {
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+
+/* Palco escuro: um trecho com os tokens do escuro, em qualquer tema. */
+[data-stage='dark'] {
+  color-scheme: dark;
+  color: var(--color-text-primary);
 }
 
 body {
