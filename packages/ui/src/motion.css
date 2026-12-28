@@ -72,11 +72,14 @@ html {
   }
 }
 
-/* Vidro: só nos controles de navegação (cabeçalho, barra de abas, botões flutuantes), nunca no conteúdo. */
+/*
+ * Vidro: só nos controles de navegação (cabeçalho, barra de abas, botões flutuantes), nunca no conteúdo.
+ * Só a propriedade padrão: o CSS do Next acrescenta o prefixo do Safari. Escrever as duas fazia ele
+ * manter só a prefixada, que o Chrome e o Edge ignoram.
+ */
 .glass {
   background: var(--color-material-glass);
   backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid var(--color-material-glass-edge);
   box-shadow: var(--shadow-material);
 }
@@ -86,7 +89,6 @@ html {
   .glass {
     background: var(--color-bg-surface);
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 
@@ -103,9 +105,12 @@ html {
     opacity: 0.88;
   }
 
-  /* Folha que abre: sobe 8 px e aparece. */
+  /*
+   * Folha que abre: sobe 8 px e aparece. "backwards" e não "both": com o transform preso no fim, o
+   * Chrome trata a folha como referência do position: fixed, e o rodapé da ação sairia da tela.
+   */
   .page-enter {
-    animation: page-enter var(--motion-duration-md) var(--motion-ease-out-soft) both;
+    animation: page-enter var(--motion-duration-md) var(--motion-ease-out-soft) backwards;
   }
 
   /* Troca de aba: só um fundido curto, sem deslizar (no iOS, a troca de aba não desliza). */
@@ -115,7 +120,7 @@ html {
 
   /* Algo que acabou de ficar pronto (um selo, um visto). */
   .pop {
-    animation: pop 460ms var(--motion-ease-pop) both;
+    animation: pop 460ms var(--motion-ease-pop) backwards;
   }
 
   /* Barras que crescem em sequência (--i é a posição da barra). */
@@ -172,7 +177,7 @@ html {
   .page-enter,
   .tab-enter,
   .pop {
-    animation: fade-in var(--motion-duration-sm) ease-out both;
+    animation: fade-in var(--motion-duration-sm) ease-out backwards;
   }
 }
 
