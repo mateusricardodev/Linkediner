@@ -96,8 +96,12 @@
   overflow-wrap: anywhere;
 }
 
-.rowLink:hover {
-  color: var(--color-text-accent);
+/* Hover só onde existe mouse. */
+@media (hover: hover) {
+  .rowLink:hover {
+    color: var(--color-text-accent);
+    opacity: 1;
+  }
 }
 
 .empty a {
@@ -218,8 +222,12 @@
   transition: box-shadow 150ms ease;
 }
 
-.shortcut:hover {
-  box-shadow: var(--shadow-card);
+/* Hover só onde existe mouse. */
+@media (hover: hover) {
+  .shortcut:hover {
+    box-shadow: var(--shadow-card);
+    opacity: 1;
+  }
 }
 
 .shortcutIcon {

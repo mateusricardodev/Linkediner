@@ -140,6 +140,6 @@
 }
 
 .dangerButton {
-  background: var(--color-status-danger-text);
+  background: var(--color-status-danger-fill);
   color: var(--color-text-on-accent);
 }

@@ -1,0 +1,188 @@
+/*
+ * Movimento e interação do LinkedIner (docs/INTERFACE.md). Utilitários globais, usados como classes
+ * comuns ao lado dos CSS Modules. Curvas e durações vêm dos tokens (motion.*).
+ *
+ * Regra geral: com "reduzir movimento" ligado, nada se desloca; ficam só os fundidos.
+ */
+
+/* Mãozinha em tudo que se clica, sem depender de cada componente lembrar. Desabilitado mostra o proibido. */
+:where(
+  a[href],
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='switch'],
+  [role='radio'],
+  [role='tab'],
+  summary,
+  select:not(:disabled),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  label:has(> input[type='file'])
+) {
+  cursor: pointer;
+}
+
+:where(button:disabled) {
+  cursor: not-allowed;
+}
+
+/* Sem o realce cinza do toque no celular, sem o atraso do toque duplo e sem o clique "fantasma" do iOS. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(a, button, label, summary, [role='button'], [role='radio'], [role='tab']) {
+  touch-action: manipulation;
+}
+
+/*
+ * Hover só onde existe mouse: no celular, :hover "gruda" depois do toque. O que se clica clareia um pouco,
+ * como o destaque do iOS. Linhas com .hoverable ganham um fundo leve em vez disso, e a opção já escolhida
+ * de um controle segmentado não muda. Tudo com especificidade zero, para os componentes poderem ajustar.
+ */
+@media (hover: hover) {
+  :where(
+    a[href],
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    [role='switch'],
+    [role='radio']:not([aria-checked='true']),
+    [role='tab']:not([aria-selected='true']),
+    summary,
+    label:has(> input[type='file'])
+  ):where(:not(.hoverable)) {
+    transition: opacity 150ms ease;
+  }
+
+  :where(
+      a[href],
+      button:not(:disabled),
+      [role='button']:not([aria-disabled='true']),
+      [role='switch'],
+      [role='radio']:not([aria-checked='true']),
+      [role='tab']:not([aria-selected='true']),
+      summary,
+      label:has(> input[type='file'])
+    ):where(:not(.hoverable)):hover {
+    opacity: 0.78;
+  }
+
+  .hoverable:hover {
+    background: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+  }
+}
+
+/* Vidro: só nos controles de navegação (cabeçalho, barra de abas, botões flutuantes), nunca no conteúdo. */
+.glass {
+  background: var(--color-material-glass);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--color-material-glass-edge);
+  box-shadow: var(--shadow-material);
+}
+
+/* Quem pediu menos transparência recebe um fundo sólido no lugar do vidro. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--color-bg-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Estado de toque. */
+  .pressable {
+    transition:
+      transform var(--motion-duration-xs) ease,
+      opacity var(--motion-duration-xs) ease;
+  }
+
+  .pressable:active {
+    transform: scale(0.97);
+    opacity: 0.88;
+  }
+
+  /* Folha que abre: sobe 8 px e aparece. */
+  .page-enter {
+    animation: page-enter var(--motion-duration-md) var(--motion-ease-out-soft) both;
+  }
+
+  /* Troca de aba: só um fundido curto, sem deslizar (no iOS, a troca de aba não desliza). */
+  .tab-enter {
+    animation: fade-in var(--motion-duration-sm) ease-out;
+  }
+
+  /* Algo que acabou de ficar pronto (um selo, um visto). */
+  .pop {
+    animation: pop 460ms var(--motion-ease-pop) both;
+  }
+
+  /* Barras que crescem em sequência (--i é a posição da barra). */
+  .bar-grow {
+    transform-origin: left;
+    animation: bar-grow 520ms var(--motion-ease-out-soft) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+
+  /* Troca de tema: a tela inteira se dissolve de uma aparência para a outra (View Transitions). */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--motion-duration-lg);
+    animation-timing-function: ease-in-out;
+  }
+
+  /* Plano B sem View Transitions: as cores se acomodam no mesmo tempo. */
+  :root.theme-fade,
+  :root.theme-fade *,
+  :root.theme-fade *::before,
+  :root.theme-fade *::after {
+    transition:
+      background-color var(--motion-duration-lg) ease-in-out,
+      color var(--motion-duration-lg) ease-in-out,
+      border-color var(--motion-duration-lg) ease-in-out,
+      fill var(--motion-duration-lg) ease-in-out,
+      stroke var(--motion-duration-lg) ease-in-out,
+      box-shadow var(--motion-duration-lg) ease-in-out !important;
+  }
+
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+
+  @keyframes bar-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+/* Com "reduzir movimento", as entradas viram só fundidos. */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .tab-enter,
+  .pop {
+    animation: fade-in var(--motion-duration-sm) ease-out both;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Depois da primeira visita da sessão, as barras aparecem prontas: animar a cada troca de aba cansa. */
+:root[data-seen] .bar-grow {
+  animation: none !important;
+}

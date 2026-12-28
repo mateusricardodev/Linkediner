@@ -32,6 +32,10 @@
       "tint-dark": {
         "$type": "color",
         "$value": "#30D15833"
+      },
+      "graphic-light": {
+        "$type": "color",
+        "$value": "#248A3D"
       }
     },
     "orange": {
@@ -54,6 +58,10 @@
       "tint-dark": {
         "$type": "color",
         "$value": "#FF9F0A33"
+      },
+      "graphic-light": {
+        "$type": "color",
+        "$value": "#CC6600"
       }
     },
     "red": {
@@ -76,6 +84,10 @@
       "tint-dark": {
         "$type": "color",
         "$value": "#FF453A33"
+      },
+      "text-dark": {
+        "$type": "color",
+        "$value": "#FF6961"
       }
     },
     "indigo": {
@@ -94,6 +106,10 @@
       "tint-dark": {
         "$type": "color",
         "$value": "#5E5CE633"
+      },
+      "text-dark": {
+        "$type": "color",
+        "$value": "#8E8CF2"
       }
     },
     "cream": {
@@ -180,6 +196,10 @@
       "tint-dark": {
         "$type": "color",
         "$value": "#2F6BFF33"
+      },
+      "fill": {
+        "$type": "color",
+        "$value": "#2F6BFE"
       }
     }
   },
@@ -245,13 +265,25 @@
     "full": {
       "$type": "dimension",
       "$value": "999px"
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "card": {
+      "$type": "dimension",
+      "$value": "27px"
     }
   },
   "font": {
     "family": {
       "sans": {
         "$type": "fontFamily",
-        "$value": "'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif"
+        "$value": "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif"
+      },
+      "display": {
+        "$type": "fontFamily",
+        "$value": "'Inter Tight', 'Inter', system-ui, sans-serif"
       }
     }
   },
@@ -445,6 +477,44 @@
     "popover": {
       "$type": "shadow",
       "$value": "0 12px 32px rgba(0,0,0,.12)"
+    }
+  },
+  "motion": {
+    "ease": {
+      "out-soft": {
+        "$type": "cubicBezier",
+        "$value": [0.22, 1, 0.36, 1]
+      },
+      "ios-spring": {
+        "$type": "cubicBezier",
+        "$value": [0.32, 0.72, 0, 1]
+      },
+      "pop": {
+        "$type": "cubicBezier",
+        "$value": [0.34, 1.56, 0.64, 1]
+      }
+    },
+    "duration": {
+      "xs": {
+        "$type": "duration",
+        "$value": "120ms"
+      },
+      "sm": {
+        "$type": "duration",
+        "$value": "180ms"
+      },
+      "md": {
+        "$type": "duration",
+        "$value": "240ms"
+      },
+      "lg": {
+        "$type": "duration",
+        "$value": "400ms"
+      },
+      "xl": {
+        "$type": "duration",
+        "$value": "420ms"
+      }
     }
   }
 }

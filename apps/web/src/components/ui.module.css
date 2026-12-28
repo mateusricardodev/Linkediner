@@ -27,7 +27,7 @@
 }
 
 .primary {
-  background: var(--color-accent-default);
+  background: var(--color-accent-fill);
   color: var(--color-text-on-accent);
 }
 

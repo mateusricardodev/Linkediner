@@ -50,8 +50,12 @@
   text-decoration: none;
 }
 
-.nav a:hover {
-  color: var(--color-text-primary);
+/* Hover só onde existe mouse. */
+@media (hover: hover) {
+  .nav a:hover {
+    color: var(--color-text-primary);
+    opacity: 1;
+  }
 }
 
 .main {

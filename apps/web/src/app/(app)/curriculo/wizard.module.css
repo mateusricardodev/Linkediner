@@ -79,7 +79,7 @@
 
 [data-state='current'] .stepNumber {
   border-color: var(--color-accent-default);
-  background: var(--color-accent-default);
+  background: var(--color-accent-fill);
   color: var(--color-text-on-accent);
 }
 
@@ -276,9 +276,13 @@
   transition: border-color 0.15s ease;
 }
 
-.option:hover,
-.jobOption:hover {
-  border-color: var(--color-border-strong);
+/* Hover só onde existe mouse. */
+@media (hover: hover) {
+  .option:hover,
+  .jobOption:hover {
+    border-color: var(--color-border-strong);
+    opacity: 1;
+  }
 }
 
 .option[data-checked='true'],

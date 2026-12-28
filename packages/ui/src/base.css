@@ -5,13 +5,23 @@
   box-sizing: border-box;
 }
 
+/* Segue o tema do sistema; a escolha da pessoa (data-theme) vence. */
 html {
-  color-scheme: light;
+  color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
+  /* A fonte do sistema vem primeiro: SF Pro no iPhone e no Mac, Inter nos demais. */
   font-family: var(--font-family-sans);
   font-size: var(--type-body-size);
   line-height: var(--type-body-line);
@@ -19,6 +29,7 @@ body {
   color: var(--color-text-primary);
   background: var(--color-bg-canvas);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .visually-hidden {
@@ -34,4 +45,18 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
+}
+
+/* Títulos de vitrine: Inter Tight apertada, como uma peça de catálogo. */
+.display {
+  font-family: var(--font-family-display);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+/* Números que mudam ou ficam em coluna não dançam. */
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
