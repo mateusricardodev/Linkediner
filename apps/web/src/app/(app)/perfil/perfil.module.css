@@ -35,14 +35,24 @@
   transition: color 120ms ease-out;
 }
 
-.tabLink:hover {
-  color: var(--color-text-primary);
+/* Hover só onde existe mouse. */
+@media (hover: hover) {
+  .tabLink:hover {
+    color: var(--color-text-primary);
+    opacity: 1;
+  }
 }
 
-.tabActive,
-.tabActive:hover {
+.tabActive {
   border-bottom-color: var(--color-accent-default);
   color: var(--color-text-accent);
+}
+
+@media (hover: hover) {
+  .tabActive:hover {
+    border-bottom-color: var(--color-accent-default);
+    color: var(--color-text-accent);
+  }
 }
 
 .sectionHead {
@@ -213,9 +223,15 @@
     background-color 120ms ease-out;
 }
 
-.dropzone:hover,
 .dragging {
   border-color: var(--color-border-focus);
+}
+
+@media (hover: hover) {
+  .dropzone:hover {
+    border-color: var(--color-border-focus);
+    opacity: 1;
+  }
 }
 
 .dragging {
@@ -699,8 +715,12 @@
   transition: background-color 120ms ease-out;
 }
 
-.itemHead:hover {
-  background: var(--color-bg-fill);
+/* Hover só onde existe mouse. */
+@media (hover: hover) {
+  .itemHead:hover {
+    background: var(--color-bg-fill);
+    opacity: 1;
+  }
 }
 
 .itemHead:focus-visible {
@@ -818,8 +838,12 @@
   cursor: pointer;
 }
 
-.chipAction:hover {
-  background: color-mix(in srgb, currentColor 12%, transparent);
+/* Hover só onde existe mouse. */
+@media (hover: hover) {
+  .chipAction:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    opacity: 1;
+  }
 }
 
 .chipAction:focus-visible {

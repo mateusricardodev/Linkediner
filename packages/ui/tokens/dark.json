@@ -59,6 +59,10 @@
         "$type": "color",
         "$value": "{primitive.electric.default}"
       },
+      "fill": {
+        "$type": "color",
+        "$value": "{primitive.electric.fill}"
+      },
       "subtle": {
         "$type": "color",
         "$value": "{primitive.electric.tint-dark}"
@@ -95,11 +99,15 @@
       },
       "danger-text": {
         "$type": "color",
-        "$value": "{primitive.red.dark}"
+        "$value": "{primitive.red.text-dark}"
       },
       "danger-subtle": {
         "$type": "color",
         "$value": "{primitive.red.tint-dark}"
+      },
+      "danger-fill": {
+        "$type": "color",
+        "$value": "{primitive.red.text-light}"
       },
       "info": {
         "$type": "color",
@@ -107,7 +115,7 @@
       },
       "info-text": {
         "$type": "color",
-        "$value": "{primitive.indigo.dark}"
+        "$value": "{primitive.indigo.text-dark}"
       },
       "info-subtle": {
         "$type": "color",
@@ -121,6 +129,34 @@
         "$type": "color",
         "$value": "{primitive.night.tint}"
       }
+    },
+    "material": {
+      "glass": {
+        "$type": "color",
+        "$value": "#3A38348C"
+      },
+      "glass-edge": {
+        "$type": "color",
+        "$value": "#FFFFFF29"
+      },
+      "tabbar": {
+        "$type": "color",
+        "$value": "#1B1B1AB8"
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "#0000008C"
+      }
+    }
+  },
+  "shadow": {
+    "glow": {
+      "$type": "shadow",
+      "$value": "0 10px 28px rgba(47,107,255,.42)"
+    },
+    "material": {
+      "$type": "shadow",
+      "$value": "0 10px 30px rgba(0,0,0,.50)"
     }
   }
 }

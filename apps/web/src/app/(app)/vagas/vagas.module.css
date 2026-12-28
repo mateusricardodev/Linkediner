@@ -115,8 +115,12 @@
   transition: background-color 120ms ease-out;
 }
 
-.jobLink:hover {
-  background: var(--color-bg-fill);
+/* Hover só onde existe mouse. */
+@media (hover: hover) {
+  .jobLink:hover {
+    background: var(--color-bg-fill);
+    opacity: 1;
+  }
 }
 
 .rowText {
@@ -383,8 +387,12 @@
     border-color 120ms ease-out;
 }
 
-.chip:hover:not(:disabled) {
-  background: var(--color-bg-fill);
+/* Hover só onde existe mouse. */
+@media (hover: hover) {
+  .chip:hover:not(:disabled) {
+    background: var(--color-bg-fill);
+    opacity: 1;
+  }
 }
 
 .chip[aria-pressed='true'] {

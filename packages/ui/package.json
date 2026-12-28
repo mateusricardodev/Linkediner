@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./tokens.css": "./src/generated/tokens.css",
-    "./base.css": "./src/base.css"
+    "./base.css": "./src/base.css",
+    "./motion.css": "./src/motion.css"
   },
   "scripts": {
     "build": "node scripts/build-tokens.mjs"
