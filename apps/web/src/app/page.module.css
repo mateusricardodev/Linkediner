@@ -1,0 +1,27 @@
+/* Link para pular ao conteúdo: aparece só com o foco do teclado. */
+.skip {
+  position: absolute;
+  top: -4rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip:focus {
+  top: 1rem;
+}
+
+/* Aviso depois de excluir a conta, no topo do hero. */
+.deleted {
+  margin: 0 0 2rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-status-success-subtle);
+  color: var(--color-text-primary);
+  font-size: var(--type-callout-size);
+}

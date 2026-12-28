@@ -4,9 +4,11 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
+import '@fontsource/inter-tight/600.css';
 import '@linkediner/ui/tokens.css';
 import '@linkediner/ui/base.css';
 import '@linkediner/ui/motion.css';
+import { Providers } from '../components/providers';
 
 export const metadata: Metadata = {
   title: 'LinkedIner',
@@ -25,10 +27,24 @@ export const viewport: Viewport = {
   ],
 };
 
+/**
+ * Sem JavaScript, o que começa escondido para animar (opacidade zero, anel vazio) apareceria vazio:
+ * mostra tudo de uma vez, para buscadores e leitores verem o mesmo que uma pessoa.
+ */
+const NO_SCRIPT_CSS =
+  '[style*="opacity:0"]{opacity:1!important;transform:none!important}' +
+  '.ring-draw{stroke-dashoffset:var(--ring-final)!important}';
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
-      <body>{children}</body>
+    // data-scroll-behavior: o Next tira a rolagem suave na troca de página e devolve depois.
+    <html lang="pt-BR" data-scroll-behavior="smooth">
+      <body>
+        <noscript>
+          <style>{NO_SCRIPT_CSS}</style>
+        </noscript>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

@@ -1,0 +1,142 @@
+/*
+ * Peças comuns da página pública (docs/INTERFACE.md). Só tokens (ADR 0011).
+ * Palcos alternados: os escuros levam data-stage="dark" (os tokens do escuro, em qualquer tema);
+ * os claros seguem o tema, com o fundo bg.stage. O palco escuro é preto (bg.deep), para continuar
+ * diferente do claro também no tema escuro.
+ */
+.stageDark {
+  background: var(--color-bg-deep);
+  color: var(--color-text-primary);
+}
+
+.stageLight {
+  background: var(--color-bg-stage);
+  color: var(--color-text-primary);
+}
+
+.container {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding-inline: 2.5rem;
+  }
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+}
+
+.title {
+  margin: 1.25rem 0 0;
+  font-size: clamp(2.5rem, 1.5rem + 4.4vw, 5.5rem);
+}
+
+.lead {
+  margin: 1.75rem 0 0;
+  max-width: 36rem;
+  font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.375rem);
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+.small {
+  margin: 0;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  color: var(--color-text-tertiary);
+}
+
+/* Botões: pílula, alvo de 44 px ou mais. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.875rem;
+  padding: 0 1.35rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.btnSmall {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font-size: 0.9375rem;
+}
+
+.btnPrimary {
+  background: var(--color-accent-fill);
+  color: var(--color-text-on-accent);
+  box-shadow: var(--shadow-glow);
+}
+
+.btnSecondary {
+  background: var(--color-bg-fill);
+  color: var(--color-text-primary);
+}
+
+/* Link com seta: texto azul, alvo de 44 px. */
+.linkArrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.875rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-accent);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .linkArrow:hover {
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* Lista com visto verde: o visto é um gráfico (3:1 ou mais) e o texto diz o que é. */
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  line-height: 1.45;
+}
+
+.checks svg {
+  flex: none;
+  margin-top: 0.1em;
+  color: var(--color-status-success);
+}

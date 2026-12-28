@@ -16,6 +16,14 @@
       "fill": {
         "$type": "color",
         "$value": "{primitive.cream.tint}"
+      },
+      "stage": {
+        "$type": "color",
+        "$value": "{primitive.cream.100}"
+      },
+      "deep": {
+        "$type": "color",
+        "$value": "{primitive.ink}"
       }
     },
     "text": {
