@@ -1,5 +1,6 @@
 'use client';
 
+import { ThemeControl } from '../../../components/app/theme-control';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
@@ -417,7 +418,25 @@ function PersonalSection() {
   );
 }
 
-/** Aba "Conta" do perfil: dados de acesso, plano, autorizações e privacidade. */
+/** Tema do app, guardado só neste aparelho. */
+function AppearanceSection() {
+  return (
+    <section aria-labelledby="aparencia" className={styles.section}>
+      <h2 id="aparencia" className={styles.sectionTitle}>
+        Aparência
+      </h2>
+      <div className={styles.card}>
+        <ThemeControl />
+        <p className={styles.hint}>
+          Em Sistema, o tema acompanha o claro ou o escuro do seu aparelho. A escolha fica só neste
+          aparelho.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** Aba "Conta" do perfil: dados de acesso, aparência, plano, autorizações e privacidade. */
 export function AccountTab() {
   const me = useMe();
   return (
@@ -428,6 +447,7 @@ export function AccountTab() {
         <ExportSection />
       </div>
       <div className={styles.column}>
+        <AppearanceSection />
         <PlanSection />
         <DeleteSection email={me.user.email} />
       </div>

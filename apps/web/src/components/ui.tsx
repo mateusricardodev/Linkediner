@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useId, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import styles from './ui.module.css';
 
 type ButtonVariant = 'primary' | 'secondary' | 'plain';
@@ -117,13 +117,19 @@ export function Badge({ tone, children }: { tone: BadgeTone; children: ReactNode
   return <span className={`${styles.badge} ${styles[`badge-${tone}`]}`}>{children}</span>;
 }
 
-/** Só o número e o anel: quem usa precisa mostrar também os motivos e o aviso do score. */
+/**
+ * Só o número e o anel: quem usa precisa mostrar também os motivos e o aviso do score. O anel se
+ * desenha na primeira visita da sessão; depois aparece pronto (data-seen, em motion.css).
+ */
 export function ScoreRing({ value, size = 112 }: { value: number; size?: number }) {
   const stroke = 8;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   return (
-    <div className={styles.ring} style={{ width: size, height: size }}>
+    <div
+      className={styles.ring}
+      style={{ width: size, height: size, '--ring-from': `${circumference}px` } as CSSProperties}
+    >
       <svg width={size} height={size} aria-hidden>
         <circle
           className={styles['ring-track']}
@@ -145,6 +151,23 @@ export function ScoreRing({ value, size = 112 }: { value: number; size?: number 
         />
       </svg>
       <span className={styles['ring-label']}>{value}</span>
+    </div>
+  );
+}
+
+/** Esqueleto de lista: linhas com a forma das linhas de vaga e de candidatura. */
+export function ListSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <div className={styles.listSkeleton} aria-busy="true" aria-label="Carregando">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className={styles.skeletonRow}>
+          <span className={styles.skeletonText}>
+            <Skeleton width="62%" height={16} />
+            <Skeleton width="38%" height={12} />
+          </span>
+          <Skeleton width={56} height={22} />
+        </div>
+      ))}
     </div>
   );
 }

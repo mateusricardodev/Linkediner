@@ -9,6 +9,7 @@ import '@linkediner/ui/tokens.css';
 import '@linkediner/ui/base.css';
 import '@linkediner/ui/motion.css';
 import { Providers } from '../components/providers';
+import { PREFS_SCRIPT } from '../lib/theme';
 
 export const metadata: Metadata = {
   title: 'LinkedIner',
@@ -38,7 +39,12 @@ const NO_SCRIPT_CSS =
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // data-scroll-behavior: o Next tira a rolagem suave na troca de página e devolve depois.
-    <html lang="pt-BR" data-scroll-behavior="smooth">
+    // suppressHydrationWarning: o script do <head> põe data-theme e data-seen antes do React chegar.
+    <html lang="pt-BR" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        {/* Tema escolhido e primeira visita da sessão, aplicados antes da primeira pintura. */}
+        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+      </head>
       <body>
         <noscript>
           <style>{NO_SCRIPT_CSS}</style>
