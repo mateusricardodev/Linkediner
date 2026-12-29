@@ -316,6 +316,13 @@
       "when": 1795700000000,
       "tag": "0044_vagas_do_dia",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798504470500,
+      "tag": "0045_papel_do_app_para_o_dono",
+      "breakpoints": true
     }
   ]
 }
