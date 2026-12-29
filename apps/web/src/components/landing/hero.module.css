@@ -1,0 +1,98 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 7rem 0 6rem;
+}
+
+/* Luz ambiente: o azul da marca ao longe, com um pouco do creme por baixo. */
+.glow {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 46%;
+  width: 56rem;
+  height: 56rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(47 107 255 / 0.22),
+    rgb(243 238 227 / 0.06) 55%,
+    transparent
+  );
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.grid {
+  display: grid;
+  gap: 4rem;
+  align-items: center;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.title {
+  margin: 1.25rem 0 0;
+  font-size: clamp(3.25rem, 1.4rem + 8.2vw, 8.75rem);
+  /* Uma frase longa: no computador, o título divide a tela com a prévia. */
+  max-width: 14ch;
+}
+
+.muted {
+  color: var(--color-text-tertiary);
+}
+
+.lead {
+  max-width: 34rem;
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  margin: 2.25rem 0 1rem;
+}
+
+.stage {
+  justify-self: center;
+  width: min(72vw, 20rem);
+}
+
+.caption {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .hero {
+    padding-top: 9rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    padding-bottom: 8rem;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  /* Ao lado da prévia, a frase longa ficaria em seis linhas e empurraria os botões para fora da tela. */
+  .title {
+    max-width: 15ch;
+    font-size: clamp(3.25rem, 1rem + 4vw, 5.75rem);
+  }
+
+  .stage {
+    width: 21.5rem;
+  }
+}

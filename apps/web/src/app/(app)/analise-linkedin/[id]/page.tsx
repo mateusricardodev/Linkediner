@@ -2,6 +2,7 @@
 
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
+import { SheetShell } from '../../../../components/app/sheet-shell';
 import { AnalysisReport } from '../../../../components/analysis/analysis-report';
 import styles from '../../../../components/analysis/analysis.module.css';
 import { Button, ButtonLink } from '../../../../components/ui';
@@ -66,42 +67,49 @@ function Rewrite({ section, locked }: { section: LinkedinSection; locked: boolea
 export default function LinkedinAnalysisPage() {
   const { id } = useParams<{ id: string }>();
   return (
-    <AnalysisReport<LinkedinSection, LinkedinAnalysis>
-      id={id}
-      endpoint="/v1/linkedin-analyses"
-      listHref="/analise-linkedin"
-      subject="perfil"
-      labels={SECTION_LABELS}
-      hints={SECTION_HINTS}
-      failureMessage={failureMessage}
-      anotherLabel="Enviar outro PDF"
-      defaultOpen="headline"
-      sectionHeadExtra={(section) =>
-        EDITABLE_ON_LINKEDIN.has(section.key) ? (
-          <a
-            href={LINKEDIN_PROFILE_URL}
-            target="_blank"
-            rel="noreferrer"
-            className={styles.editLink}
-          >
-            Editar no LinkedIn ↗
-          </a>
-        ) : null
-      }
-      sectionBodyExtra={(section, analysis) => (
-        <Rewrite section={section} locked={analysis.rewritesLocked} />
-      )}
-      asideExtra={(analysis) =>
-        analysis.rewritesLocked ? (
-          <div className={styles.upsell}>
-            <strong>Desbloqueie os textos prontos</strong>
-            <span>Título, sobre e experiência reescritos, prontos para colar.</span>
-            <ButtonLink href="/perfil?tab=conta" variant="secondary" full>
-              Ver planos
-            </ButtonLink>
-          </div>
-        ) : null
-      }
-    />
+    <SheetShell
+      title="Análise"
+      closeHref="/analise-linkedin"
+      closeLabel="Voltar para as análises de LinkedIn"
+      wide
+    >
+      <AnalysisReport<LinkedinSection, LinkedinAnalysis>
+        id={id}
+        endpoint="/v1/linkedin-analyses"
+        listHref="/analise-linkedin"
+        subject="perfil"
+        labels={SECTION_LABELS}
+        hints={SECTION_HINTS}
+        failureMessage={failureMessage}
+        anotherLabel="Enviar outro PDF"
+        defaultOpen="headline"
+        sectionHeadExtra={(section) =>
+          EDITABLE_ON_LINKEDIN.has(section.key) ? (
+            <a
+              href={LINKEDIN_PROFILE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className={styles.editLink}
+            >
+              Editar no LinkedIn ↗
+            </a>
+          ) : null
+        }
+        sectionBodyExtra={(section, analysis) => (
+          <Rewrite section={section} locked={analysis.rewritesLocked} />
+        )}
+        asideExtra={(analysis) =>
+          analysis.rewritesLocked ? (
+            <div className={styles.upsell}>
+              <strong>Desbloqueie os textos prontos</strong>
+              <span>Título, sobre e experiência reescritos, prontos para colar.</span>
+              <ButtonLink href="/perfil?tab=conta" variant="secondary" full>
+                Ver planos
+              </ButtonLink>
+            </div>
+          ) : null
+        }
+      />
+    </SheetShell>
   );
 }

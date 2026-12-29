@@ -1,0 +1,30 @@
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 0.5rem;
+  background: var(--color-bg-fill);
+  color: var(--color-text-primary);
+}
+
+.tile[data-tone='action'] {
+  background: var(--color-accent-subtle);
+  color: var(--color-text-accent);
+}
+
+.tile[data-tone='success'] {
+  background: var(--color-status-success-subtle);
+  color: var(--color-status-success-text);
+}
+
+.tile[data-tone='warning'] {
+  background: var(--color-status-warning-subtle);
+  color: var(--color-status-warning-text);
+}
+
+.tile[data-tone='danger'] {
+  background: var(--color-status-danger-subtle);
+  color: var(--color-status-danger-text);
+}

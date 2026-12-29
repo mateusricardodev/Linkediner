@@ -1,0 +1,192 @@
+/* Cartões de exemplo, iguais aos do produto. Dentro da moldura, --preview-pad deixa tudo mais justo. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--preview-pad, var(--spacing-3xl));
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.card p {
+  margin: 0;
+}
+
+.flush {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.scoreTop {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+}
+
+.cardTitle {
+  font-size: var(--type-title-3-size);
+  line-height: var(--type-title-3-line);
+  font-weight: var(--type-title-3-weight);
+}
+
+.cardNote {
+  margin-top: var(--spacing-xs) !important;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+  color: var(--color-text-secondary);
+}
+
+.separator {
+  width: 100%;
+  margin: var(--spacing-xs) 0;
+  border: 0;
+  border-top: 1px solid var(--color-border-separator);
+}
+
+.label {
+  font-size: var(--type-caption-size);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.dots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  font-size: var(--type-subheadline-size);
+  line-height: var(--type-subheadline-line);
+}
+
+.dots li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+}
+
+.dots li::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translateY(-2px);
+}
+
+.dots li[data-tone='success']::before {
+  background: var(--color-status-success);
+}
+
+.dots li[data-tone='warning']::before {
+  background: var(--color-status-warning);
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2xs);
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+}
+
+.bullet {
+  font-size: var(--type-subheadline-size);
+  line-height: var(--type-subheadline-line);
+}
+
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: var(--color-status-warning-subtle);
+}
+
+.cardHeader {
+  padding: var(--preview-row-pad, var(--spacing-lg) var(--spacing-2xl));
+  border-bottom: 1px solid var(--color-border-separator);
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  padding: var(--preview-row-pad, var(--spacing-lg) var(--spacing-2xl));
+  border-bottom: 1px solid var(--color-border-separator);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.center {
+  align-items: center;
+}
+
+/* Linha com selo: o selo desce para baixo do título quando falta espaço. */
+.stack {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.stack .rowText {
+  flex-basis: 11rem;
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rowTitle {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.muted {
+  color: var(--color-text-tertiary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.gain {
+  flex: none;
+  min-width: 44px;
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-status-success-subtle);
+  color: var(--color-status-success-text);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+  text-align: center;
+}
+
+.avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface-secondary);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.match {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: var(--type-headline-size);
+  font-weight: 700;
+}

@@ -1,0 +1,134 @@
+/* Sobe um pouco sobre o hero, com o canto arredondado, como um palco novo que entra. */
+.section {
+  position: relative;
+  z-index: 1;
+  margin-top: -2.5rem;
+  padding: 4rem 0 5rem;
+  border-radius: 2.5rem 2.5rem 0 0;
+}
+
+.trust {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.trust li {
+  padding: 1.25rem;
+  border-radius: var(--radius-card);
+  background: var(--color-bg-surface);
+  font-size: var(--type-subheadline-size);
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.grid {
+  display: grid;
+  margin-top: 1rem;
+}
+
+.chapter {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3.5rem 0;
+  scroll-margin-top: 4rem;
+}
+
+.chapterTitle {
+  margin: 1rem 0 0;
+  max-width: 18ch;
+  font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.75rem);
+}
+
+.checks {
+  margin-top: 1.5rem;
+  max-width: 34rem;
+}
+
+.inlinePreview {
+  width: min(72vw, 18rem);
+  margin: 3rem auto 0;
+}
+
+.aside {
+  display: none;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dot,
+.dotActive {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  transition:
+    width 500ms var(--motion-ease-out-soft),
+    background-color 500ms ease;
+}
+
+.dot {
+  width: 6px;
+  background: color-mix(in srgb, var(--color-text-primary) 25%, transparent);
+}
+
+.dotActive {
+  width: 24px;
+  background: var(--color-text-primary);
+}
+
+@media (min-width: 640px) {
+  .trust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding: 6rem 0 7rem;
+  }
+
+  .trust {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 5rem;
+  }
+
+  .chapter {
+    min-height: 100svh;
+    padding: 0;
+  }
+
+  .inlinePreview {
+    display: none;
+  }
+
+  .aside {
+    display: block;
+  }
+
+  .sticky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100svh;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stickyPhone {
+    width: 20rem;
+  }
+}

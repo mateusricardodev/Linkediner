@@ -1,0 +1,107 @@
+.sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.close {
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--color-text-primary);
+}
+
+.title {
+  margin: 0;
+  padding-inline: 3.5rem;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.column,
+.wide {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-inline: auto;
+}
+
+/* As telas de detalhe já trazem a sua coluna; a folha só a centraliza. */
+.column > * {
+  width: 100%;
+}
+
+/* Rodapé fixo com a ação principal: um degradê do fundo para o conteúdo não aparecer por baixo. */
+.bottom {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  padding: 2.5rem 1rem max(1.5rem, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--color-bg-canvas) 60%, transparent);
+}
+
+.bottomInner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.bottomInner > * {
+  width: 100%;
+}
+
+/* Com o teclado do celular aberto, o rodapé sai da frente dos campos. */
+@media (pointer: coarse) {
+  :global(body:has(input:focus, textarea:focus)) .bottom {
+    position: static;
+    background: none;
+    padding-top: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .header {
+    margin-bottom: 2rem;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+
+  .column {
+    max-width: 760px;
+  }
+
+  .bottom {
+    position: static;
+    padding: 0;
+    background: none;
+  }
+
+  .bottomInner {
+    max-width: none;
+    margin: 0;
+  }
+
+  .bottomInner > * {
+    width: auto;
+    align-self: flex-start;
+  }
+}

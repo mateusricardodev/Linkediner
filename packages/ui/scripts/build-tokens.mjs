@@ -1,6 +1,7 @@
 // Gera src/generated/tokens.css a partir de tokens/*.json (fonte da verdade).
 // Tema claro em :root. O escuro segue o sistema (prefers-color-scheme), a menos que a pessoa tenha
 // escolhido o claro (data-theme="light"), e também vale quando ela escolhe o escuro (data-theme="dark").
+// [data-stage="dark"] leva os tokens do escuro a um trecho da página (os palcos escuros da landing).
 import StyleDictionary from 'style-dictionary';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 
@@ -50,8 +51,9 @@ ${indent(darkBody).trimEnd()}
   }
 }
 
-/* Escuro escolhido pela pessoa. */
-:root[data-theme='dark'] {
+/* Escuro escolhido pela pessoa, e os palcos escuros da página pública, escuros em qualquer tema. */
+:root[data-theme='dark'],
+[data-stage='dark'] {
 ${darkBody.trimEnd()}
 }
 `;

@@ -16,6 +16,14 @@
       "fill": {
         "$type": "color",
         "$value": "{primitive.night.tint}"
+      },
+      "stage": {
+        "$type": "color",
+        "$value": "{primitive.ink}"
+      },
+      "deep": {
+        "$type": "color",
+        "$value": "{primitive.black}"
       }
     },
     "text": {

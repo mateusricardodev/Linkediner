@@ -37,7 +37,7 @@
   flex-direction: column;
   gap: var(--spacing-lg);
   padding: var(--spacing-2xl);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--color-bg-surface);
 }
 
@@ -142,4 +142,11 @@
 .dangerButton {
   background: var(--color-status-danger-fill);
   color: var(--color-text-on-accent);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
 }

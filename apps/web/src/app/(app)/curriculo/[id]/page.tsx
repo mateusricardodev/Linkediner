@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { SheetShell } from '../../../../components/app/sheet-shell';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, Button, ButtonLink, Notice, Skeleton } from '../../../../components/ui';
@@ -119,164 +119,163 @@ export default function ResumePage() {
   const reviewable = resume?.status === 'draft' || resume?.status === 'approved';
 
   return (
-    <div className={`${styles.page} ${styles.pageWide}`}>
-      <header className={styles.header}>
-        <Link href="/curriculo" className={styles.back}>
-          ‹ Currículos
-        </Link>
-        <div className={styles.titleRow}>
-          <h1 className={styles.title}>Revisar currículo</h1>
-          {status ? <Badge tone={status.tone}>{status.label}</Badge> : null}
-        </div>
-        {resume ? (
-          <p className={styles.subtitle}>
-            {resume.status === 'generating' ? 'Pedido em' : 'Gerado em'}{' '}
-            {formatDate(resume.createdAt)} · {resumeDescription(resume, jobs.data ?? [])}
-          </p>
-        ) : null}
-      </header>
-
-      {error && !resume ? (
-        <Notice tone="danger">{error.message}</Notice>
-      ) : !resume ? (
-        <Skeleton height={240} />
-      ) : resume.status === 'generating' ? (
-        <GeneratingState description={resumeDescription(resume, jobs.data ?? [])} />
-      ) : resume.status === 'failed' ? (
-        <div className={styles.failedCard}>
-          <Notice tone="danger">{resumeFailureMessage(resume.failureCode)}</Notice>
-          <p className={styles.footnote}>
-            O limite do seu plano foi devolvido: tentar de novo não conta duas vezes.
-          </p>
-          {actionError ? <Notice tone="danger">{actionError}</Notice> : null}
-          <div className={styles.actions}>
-            <Button
-              disabled={busy !== null}
-              onClick={() =>
-                void run('retry', async () => {
-                  const next = await api<Resume>('/v1/resumes', {
-                    method: 'POST',
-                    body: { language: resume.language, jobId: resume.jobId },
-                  });
-                  router.replace(`/curriculo/${next.id}`);
-                })
-              }
-            >
-              {busy === 'retry' ? 'Pedindo…' : 'Tentar de novo'}
-            </Button>
-            <ButtonLink href="/curriculo" variant="plain">
-              Mudar as escolhas
-            </ButtonLink>
+    <SheetShell title="Currículo" closeHref="/curriculo" closeLabel="Voltar para Currículos" wide>
+      <div className={`${styles.page} ${styles.pageWide}`}>
+        <header className={styles.header}>
+          <div className={styles.titleRow}>
+            <h1 className={styles.title}>Revisar currículo</h1>
+            {status ? <Badge tone={status.tone}>{status.label}</Badge> : null}
           </div>
-        </div>
-      ) : null}
+          {resume ? (
+            <p className={styles.subtitle}>
+              {resume.status === 'generating' ? 'Pedido em' : 'Gerado em'}{' '}
+              {formatDate(resume.createdAt)} · {resumeDescription(resume, jobs.data ?? [])}
+            </p>
+          ) : null}
+        </header>
 
-      {resume?.content ? (
-        <div className={styles.reviewLayout}>
-          <div className={styles.reviewMain}>
-            <ResumeContentView
-              content={resume.content}
-              path={(itemId) => `/v1/resumes/${resume.id}/items/${itemId}`}
-              onChanged={() => void reload()}
-              tips={tips}
-            />
-          </div>
-          <aside className={styles.reviewAside}>
-            {reviewable ? (
-              <div className={styles.actionBar} aria-live="polite">
-                {actionError ? <Notice tone="danger">{actionError}</Notice> : null}
-                {resume.status === 'draft' ? (
-                  <div className={styles.actionRow}>
-                    <p className={styles.actionText}>
-                      {pending === 0
-                        ? 'Tudo revisado. Aprove para poder baixar o arquivo.'
-                        : pending === 1
-                          ? '1 frase ainda precisa da sua decisão.'
-                          : `${pending} frases ainda precisam da sua decisão.`}
-                    </p>
-                    <Button
-                      disabled={pending > 0 || busy !== null}
-                      onClick={() =>
-                        void run('approve', async () => {
-                          await api(`/v1/resumes/${resume.id}/approve`, { method: 'POST' });
-                          await reload();
-                        })
-                      }
-                    >
-                      {busy === 'approve' ? 'Aprovando…' : 'Aprovar currículo'}
-                    </Button>
-                  </div>
-                ) : (
-                  <div className={styles.actionRow}>
-                    <p className={styles.actionText}>
-                      Aprovado{resume.approvedAt ? ` em ${formatDate(resume.approvedAt)}` : ''}.
-                      Qualquer alteração exige aprovar de novo.
-                    </p>
-                    <div className={styles.actions}>
-                      <Button
-                        disabled={busy !== null}
-                        onClick={() => void run('pdf', () => downloadResume(resume.id, 'pdf'))}
-                      >
-                        {busy === 'pdf' ? 'Gerando…' : 'Baixar PDF'}
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        disabled={busy !== null}
-                        onClick={() => void run('docx', () => downloadResume(resume.id, 'docx'))}
-                      >
-                        {busy === 'docx' ? 'Gerando…' : 'Baixar DOCX'}
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : null}
-            {ats ? (
-              <div className={styles.atsSlot}>
-                <AtsPanel report={ats} />
-              </div>
-            ) : null}
-          </aside>
-        </div>
-      ) : null}
-
-      {resume && resume.status !== 'generating' ? (
-        <div className={styles.dangerZone}>
-          {confirmingDelete ? (
-            <>
-              <p className={styles.actionText}>
-                Apagar este currículo? Isso não pode ser desfeito.
-              </p>
+        {error && !resume ? (
+          <Notice tone="danger">{error.message}</Notice>
+        ) : !resume ? (
+          <Skeleton height={240} />
+        ) : resume.status === 'generating' ? (
+          <GeneratingState description={resumeDescription(resume, jobs.data ?? [])} />
+        ) : resume.status === 'failed' ? (
+          <div className={styles.failedCard}>
+            <Notice tone="danger">{resumeFailureMessage(resume.failureCode)}</Notice>
+            <p className={styles.footnote}>
+              O limite do seu plano foi devolvido: tentar de novo não conta duas vezes.
+            </p>
+            {actionError ? <Notice tone="danger">{actionError}</Notice> : null}
+            <div className={styles.actions}>
               <Button
-                variant="secondary"
                 disabled={busy !== null}
                 onClick={() =>
-                  void run('delete', async () => {
-                    await api(`/v1/resumes/${resume.id}`, { method: 'DELETE' });
-                    router.replace('/curriculo');
+                  void run('retry', async () => {
+                    const next = await api<Resume>('/v1/resumes', {
+                      method: 'POST',
+                      body: { language: resume.language, jobId: resume.jobId },
+                    });
+                    router.replace(`/curriculo/${next.id}`);
                   })
                 }
               >
-                {busy === 'delete' ? 'Apagando…' : 'Apagar'}
+                {busy === 'retry' ? 'Pedindo…' : 'Tentar de novo'}
               </Button>
-              <Button
-                variant="plain"
-                disabled={busy !== null}
-                onClick={() => setConfirmingDelete(false)}
-              >
-                Manter
+              <ButtonLink href="/curriculo" variant="plain">
+                Mudar as escolhas
+              </ButtonLink>
+            </div>
+          </div>
+        ) : null}
+
+        {resume?.content ? (
+          <div className={styles.reviewLayout}>
+            <div className={styles.reviewMain}>
+              <ResumeContentView
+                content={resume.content}
+                path={(itemId) => `/v1/resumes/${resume.id}/items/${itemId}`}
+                onChanged={() => void reload()}
+                tips={tips}
+              />
+            </div>
+            <aside className={styles.reviewAside}>
+              {reviewable ? (
+                <div className={styles.actionBar} aria-live="polite">
+                  {actionError ? <Notice tone="danger">{actionError}</Notice> : null}
+                  {resume.status === 'draft' ? (
+                    <div className={styles.actionRow}>
+                      <p className={styles.actionText}>
+                        {pending === 0
+                          ? 'Tudo revisado. Aprove para poder baixar o arquivo.'
+                          : pending === 1
+                            ? '1 frase ainda precisa da sua decisão.'
+                            : `${pending} frases ainda precisam da sua decisão.`}
+                      </p>
+                      <Button
+                        disabled={pending > 0 || busy !== null}
+                        onClick={() =>
+                          void run('approve', async () => {
+                            await api(`/v1/resumes/${resume.id}/approve`, { method: 'POST' });
+                            await reload();
+                          })
+                        }
+                      >
+                        {busy === 'approve' ? 'Aprovando…' : 'Aprovar currículo'}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className={styles.actionRow}>
+                      <p className={styles.actionText}>
+                        Aprovado{resume.approvedAt ? ` em ${formatDate(resume.approvedAt)}` : ''}.
+                        Qualquer alteração exige aprovar de novo.
+                      </p>
+                      <div className={styles.actions}>
+                        <Button
+                          disabled={busy !== null}
+                          onClick={() => void run('pdf', () => downloadResume(resume.id, 'pdf'))}
+                        >
+                          {busy === 'pdf' ? 'Gerando…' : 'Baixar PDF'}
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          disabled={busy !== null}
+                          onClick={() => void run('docx', () => downloadResume(resume.id, 'docx'))}
+                        >
+                          {busy === 'docx' ? 'Gerando…' : 'Baixar DOCX'}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : null}
+              {ats ? (
+                <div className={styles.atsSlot}>
+                  <AtsPanel report={ats} />
+                </div>
+              ) : null}
+            </aside>
+          </div>
+        ) : null}
+
+        {resume && resume.status !== 'generating' ? (
+          <div className={styles.dangerZone}>
+            {confirmingDelete ? (
+              <>
+                <p className={styles.actionText}>
+                  Apagar este currículo? Isso não pode ser desfeito.
+                </p>
+                <Button
+                  variant="secondary"
+                  disabled={busy !== null}
+                  onClick={() =>
+                    void run('delete', async () => {
+                      await api(`/v1/resumes/${resume.id}`, { method: 'DELETE' });
+                      router.replace('/curriculo');
+                    })
+                  }
+                >
+                  {busy === 'delete' ? 'Apagando…' : 'Apagar'}
+                </Button>
+                <Button
+                  variant="plain"
+                  disabled={busy !== null}
+                  onClick={() => setConfirmingDelete(false)}
+                >
+                  Manter
+                </Button>
+              </>
+            ) : (
+              <Button variant="plain" onClick={() => setConfirmingDelete(true)}>
+                Apagar currículo
               </Button>
-            </>
-          ) : (
-            <Button variant="plain" onClick={() => setConfirmingDelete(true)}>
-              Apagar currículo
-            </Button>
-          )}
-          {!reviewable && resume.status !== 'failed' && actionError ? (
-            <Notice tone="danger">{actionError}</Notice>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
+            )}
+            {!reviewable && resume.status !== 'failed' && actionError ? (
+              <Notice tone="danger">{actionError}</Notice>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </SheetShell>
   );
 }
