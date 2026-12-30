@@ -91,19 +91,9 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     }
   }
 
-  const otherPath = signUp ? '/entrar' : '/criar-conta';
-  const otherHref =
-    next === '/inicio' ? otherPath : `${otherPath}?next=${encodeURIComponent(next)}`;
-
+  // O título e as abas Entrar e Criar conta ficam no layout (AuthIntro), para o marcador deslizar.
   return (
-    <div className={styles.panel}>
-      <header className={styles.header}>
-        <div className={styles.mark} aria-hidden>
-          L
-        </div>
-        <h1 className={styles.title}>{signUp ? 'Criar conta' : 'Entrar no LinkedIner'}</h1>
-      </header>
-
+    <div className={styles.authForm}>
       {PROVIDERS.length > 0 ? (
         <>
           <div className={styles.providers}>
@@ -126,7 +116,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
       <form className={styles.form} onSubmit={(event) => void submit(event)}>
         {error ? <Notice tone="danger">{error}</Notice> : null}
         {signUp ? (
-          <Field label="Nome" name="name" autoComplete="name" required maxLength={120} />
+          <Field label="Nome completo" name="name" autoComplete="name" required maxLength={120} />
         ) : null}
         <Field label="E-mail" name="email" type="email" autoComplete="email" required />
         <PasswordField
@@ -138,16 +128,12 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           maxLength={128}
           hint={signUp ? 'Use pelo menos 10 caracteres.' : undefined}
         />
-        <Button type="submit" full disabled={busy}>
+        <Button type="submit" full disabled={busy} className={styles.submit}>
           {busy ? 'Aguarde…' : signUp ? 'Criar conta' : 'Entrar'}
         </Button>
       </form>
 
-      <p className={styles.footer}>
-        {signUp ? 'Já tem conta? ' : 'Ainda não tem conta? '}
-        <Link href={otherHref}>{signUp ? 'Entrar' : 'Criar conta grátis'}</Link>
-      </p>
-      <p className={styles.footer}>
+      <p className={styles.legal}>
         Ao continuar, você concorda com os <Link href="/termos">Termos de Uso</Link> e a{' '}
         <Link href="/privacidade">Política de Privacidade</Link>. Seus documentos não são usados
         para treinar IA.

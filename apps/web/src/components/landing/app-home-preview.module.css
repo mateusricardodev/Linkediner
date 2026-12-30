@@ -1,0 +1,88 @@
+.greeting {
+  margin: -0.25rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+}
+
+/* Grupo de linhas do Ajustes do iOS, como os atalhos do Início. */
+.group {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  background: var(--color-bg-surface);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border-separator);
+}
+
+.rowLabel {
+  flex: 1;
+}
+
+.chevron {
+  color: var(--color-text-tertiary);
+}
+
+.section {
+  flex: none;
+  margin: 0.5rem 0 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.score,
+.gap {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 1.125rem;
+  background: var(--color-bg-surface);
+}
+
+.scoreText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.scoreTitle {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.scoreNote {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+/* Ganho de pontos de uma recomendação, como na prévia "O que fazer agora". */
+.gain {
+  flex: none;
+  min-width: 2.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-status-success-subtle);
+  color: var(--color-status-success-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

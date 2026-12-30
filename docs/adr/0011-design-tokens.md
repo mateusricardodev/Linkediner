@@ -98,6 +98,10 @@ Mudaram por isso: `status.success` e `status.warning` do claro (os tingidos e os
 
 `packages/ui/src/motion.css` (exportado como `@linkediner/ui/motion.css`) traz `.glass`, `.pressable`, `.page-enter`, `.tab-enter`, `.pop` e `.bar-grow`, a mãozinha em tudo que se clica, o hover que clareia para 0,78 só em `@media (hover: hover)`, `-webkit-tap-highlight-color: transparent`, `touch-action: manipulation` e o vidro sólido para `prefers-reduced-transparency`. Os deslocamentos ficam dentro de `@media (prefers-reduced-motion: no-preference)`; com "reduzir movimento", as entradas viram só fundidos.
 
+### Superfície elevada
+
+`color.bg.raised` é o marcador que fica por cima de um trilho (abas de Entrar e Criar conta, controle segmentado): `#FFFDF8` no claro e `#3A3834` no escuro. O `bg.surface` do escuro (`#1B1B1A`) é mais escuro que o trilho (`bg.fill`), e a opção escolhida parecia apagada. Sobre o `#3A3834`, o texto principal dá 10,11:1, e o secundário, 5,30:1.
+
 ### Palcos da página pública
 
 A página pública alterna palcos escuros e claros. Os escuros levam `data-stage="dark"`: o `build-tokens.mjs` aplica o mesmo bloco do escuro a `[data-stage='dark']`, então tudo dentro do palco usa os tokens do escuro em qualquer tema, sem cor solta nos componentes. O fundo do palco escuro é `color.bg.deep` (preto no escuro), e o do claro é `color.bg.stage` (creme no claro, `#111111` no escuro). Assim os palcos continuam diferentes no tema escuro, e os cartões (`bg.surface`) continuam se destacando dos dois. O texto terciário do escuro dá 5,97:1 sobre o preto.

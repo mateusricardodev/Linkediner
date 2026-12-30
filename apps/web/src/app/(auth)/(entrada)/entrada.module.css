@@ -1,0 +1,216 @@
+/*
+ * Entrar e Criar conta, no padrão da landing (docs/INTERFACE.md): palco escuro com o celular na
+ * esquerda, dentro da página, e o formulário na direita. Só tokens (ADR 0011).
+ */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.top {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem 0.75rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--color-text-primary);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 7px;
+  background: var(--color-text-primary);
+  color: var(--color-bg-canvas);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.grid {
+  display: grid;
+  flex: 1;
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 0 1rem calc(2rem + env(safe-area-inset-bottom));
+}
+
+/* ---------- Palco com o celular (só no computador) ---------- */
+.showcase {
+  display: none;
+}
+
+.glow {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 62%;
+  width: 40rem;
+  height: 40rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(47 107 255 / 0.24),
+    rgb(243 238 227 / 0.05) 55%,
+    transparent
+  );
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.eyebrow,
+.formEyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+}
+
+.showcaseTitle {
+  max-width: 13ch;
+  margin: 1rem 0 0;
+  font-size: clamp(2.25rem, 0.8rem + 2.2vw, 3.25rem);
+}
+
+.caption {
+  margin: 0.75rem 0 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--type-footnote-size);
+}
+
+/* O celular sobe da borda de baixo do palco: a parte de baixo fica cortada de propósito. */
+.phone {
+  flex: none;
+  width: 17rem;
+  margin: auto auto -9rem;
+  padding-top: 2.5rem;
+}
+
+/* ---------- Formulário ---------- */
+.formSide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 1.5rem;
+}
+
+.formColumn {
+  display: flex;
+  flex-direction: column;
+  width: min(25rem, 100%);
+}
+
+.title {
+  margin: 0.75rem 0 0;
+  font-size: clamp(2.5rem, 1.6rem + 3vw, 3.5rem);
+}
+
+.lead {
+  margin: 1rem 0 0;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* Abas Entrar e Criar conta: o marcador desliza até a escolhida (curva de mola do iOS). */
+.tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 2rem 0 1.75rem;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-fill);
+}
+
+.tabMarker {
+  position: absolute;
+  inset-block: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 2);
+  transform: translateX(calc(var(--index, 0) * 100%));
+  border-radius: var(--radius-full);
+  background: var(--color-bg-raised);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabMarker {
+    transition: transform var(--motion-duration-lg) var(--motion-ease-ios-spring);
+  }
+}
+
+.tab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tab[aria-current='page'] {
+  color: var(--color-text-primary);
+}
+
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (min-width: 640px) {
+  .top,
+  .grid {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Computador: o palco escuro à esquerda, dentro da página (não ocupa a tela inteira). */
+@media (min-width: 1024px) {
+  .top,
+  .grid {
+    padding-inline: 2.5rem;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3rem;
+    padding-bottom: 2.5rem;
+  }
+
+  /* Alinhado pelo topo, numa altura fixa: na troca de aba, o título não pula. */
+  .formSide {
+    align-items: flex-start;
+    padding-top: clamp(2rem, 12vh, 7.5rem);
+  }
+
+  .showcase {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    /* Cabe na janela: a página não rola no computador. */
+    height: calc(100dvh - 4.25rem - 2.5rem);
+    min-height: 34rem;
+    padding: 3rem 3rem 0;
+    border-radius: 2.5rem;
+    background: var(--color-bg-deep);
+    color: var(--color-text-primary);
+  }
+}

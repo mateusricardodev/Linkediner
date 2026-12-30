@@ -24,6 +24,10 @@
       "deep": {
         "$type": "color",
         "$value": "{primitive.ink}"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{primitive.cream.50}"
       }
     },
     "text": {
