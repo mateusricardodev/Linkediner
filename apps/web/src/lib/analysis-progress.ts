@@ -22,6 +22,17 @@ export function estimateProgress(elapsedSeconds: number) {
   return Math.min(97, 90 * (1 - Math.exp(-t / 20)) + 0.05 * t);
 }
 
+/** Frases da espera da geração do currículo. A primeira só quando ele parte de uma análise. */
+export function generationTips(fromAnalysis: boolean) {
+  return [
+    ...(fromAnalysis ? ['Aplicando as recomendações da sua análise.'] : []),
+    'Cada frase é conferida com o seu perfil.',
+    'O que não tiver fonte no seu perfil fica marcado para você decidir.',
+    'Você sabia? O currículo sai no formato que os sistemas de recrutamento (ATS) leem.',
+    'Nada entra no seu currículo sem a sua aprovação.',
+  ];
+}
+
 export function analysisTips(subject: string) {
   const extra = subject === 'perfil' ? PROFILE_TIP : RESUME_TIP;
   return [COMMON_TIPS[0]!, COMMON_TIPS[1]!, extra, COMMON_TIPS[2]!, COMMON_TIPS[3]!];

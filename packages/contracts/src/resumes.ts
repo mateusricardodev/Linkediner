@@ -49,6 +49,8 @@ export const ResumeDto = z
     language: ResumeLanguage,
     /** Vaga que orientou o que destacar. Nula no currículo geral, ou se a vaga foi apagada. */
     jobId: z.uuid().nullable(),
+    /** Análise de currículo que orientou a redação. Nula se não partiu de uma, ou se foi apagada. */
+    analysisId: z.uuid().nullable(),
     content: ResumeContentDto.nullable(),
     /** Motivo da falha: no_facts, consent_revoked ou processing_error. */
     failureCode: z.string().nullable(),
@@ -62,6 +64,11 @@ export const CreateResumeBody = z
     language: ResumeLanguage.default('pt'),
     /** Uma vaga salva e já analisada, para orientar o que destacar. Sem ela, o currículo é geral. */
     jobId: z.uuid().nullable().default(null),
+    /**
+     * Uma análise de currículo pronta: as recomendações dela orientam a redação. Nada que os fatos
+     * não comprovem entra por causa dela.
+     */
+    analysisId: z.uuid().nullable().default(null),
   })
   .strict()
   .meta({ id: 'CreateResumeBody' });

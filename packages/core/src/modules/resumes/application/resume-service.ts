@@ -2,6 +2,7 @@ import type { AuditLog } from '../../audit';
 import type { ConsentService } from '../../privacy';
 import type { JobRepository } from '../../jobs';
 import type { FactRepository } from '../../profile';
+import type { ResumeAnalysisRepository } from '../../resume-analysis';
 import { AppError, newId, systemClock, type Clock, type QuotaGate } from '../../shared';
 import { pendingSuggestions } from '../domain/export-model';
 import {
@@ -26,10 +27,14 @@ export class ResumeService {
     private readonly audit: AuditLog,
     private readonly quota: QuotaGate,
     private readonly jobs: Pick<JobRepository, 'find'>,
+    private readonly analyses: Pick<ResumeAnalysisRepository, 'find'>,
     private readonly clock: Clock = systemClock,
   ) {}
 
-  /** Pede um currículo novo, geral ou orientado por uma vaga salva. A geração roda no worker. */
+  /**
+   * Pede um currículo novo, geral ou orientado por uma vaga salva, e opcionalmente pelas
+   * recomendações de uma análise de currículo pronta. A geração roda no worker.
+   */
   async request(
     userId: string,
     options: ResumeOptions = { language: 'pt', jobId: null },
@@ -56,6 +61,17 @@ export class ResumeService {
         throw new AppError(
           'CONFLICT',
           'Esta vaga ainda está em análise. Tente de novo em instantes.',
+        );
+      }
+    }
+
+    if (options.analysisId) {
+      const analysis = await this.analyses.find(userId, options.analysisId);
+      if (!analysis) throw new AppError('NOT_FOUND', 'Análise não encontrada.');
+      if (analysis.status !== 'ready' || !analysis.result) {
+        throw new AppError(
+          'CONFLICT',
+          'Esta análise ainda não terminou. Gere o currículo quando ela estiver pronta.',
         );
       }
     }

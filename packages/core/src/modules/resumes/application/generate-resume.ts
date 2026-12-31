@@ -4,6 +4,7 @@ import type { AuditLog } from '../../audit';
 import type { JobRepository } from '../../jobs';
 import type { ConsentService } from '../../privacy';
 import type { FactRepository } from '../../profile';
+import type { AnalysisResult, ResumeAnalysisRepository } from '../../resume-analysis';
 import type { QuotaGate } from '../../shared';
 import {
   buildResume,
@@ -15,10 +16,25 @@ import {
 } from '../domain/resume';
 import type { ResumeRepository } from './ports/resume-repository';
 
+/**
+ * O que a IA recebe da análise: as melhorias e as ações de cada parte do currículo. A seção da
+ * conferência do arquivo fica de fora, porque o currículo gerado já sai no formato ATS.
+ */
+export function analysisGuidance(result: AnalysisResult) {
+  return {
+    improvements: result.improvements,
+    missingKeywords: result.missingKeywords,
+    actions: result.sections
+      .filter((section) => section.key !== 'ats' && section.actions.length > 0)
+      .map((section) => ({ section: section.key, actions: section.actions.map((a) => a.text) })),
+  };
+}
+
 export interface GenerateResumeDeps {
   resumes: Pick<ResumeRepository, 'find' | 'list' | 'saveDraft' | 'markFailed'>;
   facts: Pick<FactRepository, 'list'>;
   jobs: Pick<JobRepository, 'find'>;
+  analyses: Pick<ResumeAnalysisRepository, 'find'>;
   consents: Pick<ConsentService, 'status'>;
   ai: AiProvider;
   prompt: VersionedPrompt;
@@ -69,11 +85,17 @@ export class GenerateResume {
           niceToHave: targetJob.niceToHave,
         }
       : null;
+    // As recomendações da análise só orientam a redação: nunca comprovam nada (ADR 0038).
+    const analysis = resume.analysisId
+      ? await this.deps.analyses.find(userId, resume.analysisId)
+      : null;
+    const guidance = analysis?.result ? analysisGuidance(analysis.result) : null;
     const promptInput = {
       facts: factsForAi,
       corrections,
       language: resume.language,
       ...(jobForAi ? { job: jobForAi } : {}),
+      ...(guidance ? { analysis: guidance } : {}),
     };
     try {
       const { data, usage } = await this.deps.ai.generateStructured({
@@ -106,6 +128,7 @@ export class GenerateResume {
           promptVersion: usage.promptVersion,
           correctionsEdited: corrections.edited.length,
           correctionsRemoved: corrections.removed.length,
+          fromAnalysis: guidance !== null,
         },
       });
       return 'draft';

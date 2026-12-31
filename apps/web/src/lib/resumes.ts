@@ -23,10 +23,14 @@ export const jobLabel = (job: Pick<Job, 'title' | 'company'>) =>
       : 'Vaga sem título';
 
 /** "Inglês · Para Senior Backend Engineer · Empresa": o que distingue um currículo do outro. */
-export function resumeDescription(resume: Pick<Resume, 'language' | 'jobId'>, jobs: Job[]) {
+export function resumeDescription(
+  resume: Pick<Resume, 'language' | 'jobId'> & { analysisId?: string | null },
+  jobs: Job[],
+) {
   const job = resume.jobId ? jobs.find((item) => item.id === resume.jobId) : null;
   const target = resume.jobId ? (job ? `Para ${jobLabel(job)}` : 'Para uma vaga apagada') : 'Geral';
-  return `${RESUME_LANGUAGE_LABELS[resume.language]} · ${target}`;
+  const fromAnalysis = resume.analysisId ? ' · Com as correções da análise' : '';
+  return `${RESUME_LANGUAGE_LABELS[resume.language]} · ${target}${fromAnalysis}`;
 }
 
 const FAILURE_MESSAGES: Record<string, string> = {

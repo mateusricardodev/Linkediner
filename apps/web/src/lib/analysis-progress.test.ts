@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analysisTips, estimateProgress } from './analysis-progress';
+import { analysisTips, estimateProgress, generationTips } from './analysis-progress';
 
 describe('estimateProgress', () => {
   it('começa em zero e sobe sempre', () => {
@@ -35,5 +35,12 @@ describe('analysisTips', () => {
     const tips = analysisTips('perfil');
     expect(tips.some((tip) => tip.includes('perfil do LinkedIn'))).toBe(false);
     expect(tips.some((tip) => tip.includes('currículo para ATS'))).toBe(true);
+  });
+});
+
+describe('generationTips', () => {
+  it('cita a análise só quando o currículo parte de uma', () => {
+    expect(generationTips(true)[0]).toMatch(/recomendações da sua análise/);
+    expect(generationTips(false).some((tip) => tip.includes('análise'))).toBe(false);
   });
 });

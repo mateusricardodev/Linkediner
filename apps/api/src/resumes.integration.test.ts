@@ -1,7 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { DrizzleAiGenerationLog, FakeAiProvider, generateResumeV3 } from '@linkediner/core/ai';
+import { DrizzleAiGenerationLog, FakeAiProvider, generateResumeV4 } from '@linkediner/core/ai';
 import { DrizzleJobRepository } from '@linkediner/core/jobs';
+import { newId } from '@linkediner/core/shared';
+import { schema, withUserContext } from '@linkediner/db';
 import { DrizzleFactRepository } from '@linkediner/core/profile';
+import { DrizzleResumeAnalysisRepository } from '@linkediner/core/resume-analysis';
 import {
   DrizzleResumeRepository,
   GenerateResume,
@@ -45,9 +48,10 @@ beforeAll(async () => {
     resumes: new DrizzleResumeRepository(db, t.cipher),
     facts,
     jobs: new DrizzleJobRepository(db),
+    analyses: new DrizzleResumeAnalysisRepository(db, t.cipher),
     consents: t.consents,
     ai,
-    prompt: generateResumeV3,
+    prompt: generateResumeV4,
     generations: new DrizzleAiGenerationLog(db, t.cipher),
     quota: t.quota,
     audit: t.audit,
@@ -119,7 +123,7 @@ describe('currículo melhorado', () => {
     );
     expect(rows.at(-1)).toMatchObject({
       prompt_id: 'generate_resume',
-      prompt_version: 3,
+      prompt_version: 4,
       validation: { suggested: 1 },
     });
   });
@@ -244,6 +248,35 @@ describe('idioma e vaga', () => {
     const other = await userWithFacts('portugues@example.com');
     const pt = await request(other);
     expect(pt.json()).toMatchObject({ language: 'pt', jobId: null });
+  });
+
+  it('com uma análise pronta, guarda o vínculo e envia as recomendações à IA', async () => {
+    const cookie = await userWithFacts('com-analise@example.com');
+    const userId = await userIdOf(cookie);
+    const analysisId = newId();
+    await withUserContext(t.db.db, userId, (tx) =>
+      tx.insert(schema.resumeAnalyses).values({ id: analysisId, userId }),
+    );
+    await new DrizzleResumeAnalysisRepository(t.db.db, t.cipher).saveReady(userId, analysisId, {
+      score: 80,
+      strengths: [],
+      improvements: ['Faltam métricas de impacto'],
+      missingKeywords: ['Data Governance'],
+      competitivePosition: 'Perfil júnior.',
+      sections: [],
+    });
+
+    const res = await request(cookie, { language: 'pt', analysisId });
+    expect(res.statusCode).toBe(202);
+    expect(res.json()).toMatchObject({ analysisId });
+    for (const job of t.resumeQueue.jobs.splice(0))
+      await generate.run(job, { isLastAttempt: true });
+    expect(ai.calls.at(-1)?.promptInput.analysis).toMatchObject({
+      improvements: ['Faltam métricas de impacto'],
+    });
+
+    const other = await userWithFacts('analise-alheia@example.com');
+    expect((await request(other, { language: 'pt', analysisId })).statusCode).toBe(404);
   });
 
   it('recusa idioma desconhecido e vaga que não é da pessoa', async () => {

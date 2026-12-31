@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FakeAiProvider, generateResumeV3, type AiGenerationRecord } from '../../ai';
+import { FakeAiProvider, generateResumeV4, type AiGenerationRecord } from '../../ai';
 import type { Job } from '../../jobs';
 import type { ProfileFact } from '../../profile';
+import type { ResumeAnalysis } from '../../resume-analysis';
 import { newId } from '../../shared';
 import type { Resume, ResumeContent, ResumeItem, ResumeOutput } from '../domain/resume';
 import { GenerateResume } from './generate-resume';
@@ -9,6 +10,42 @@ import type { ResumeRepository } from './ports/resume-repository';
 import { ResumeService } from './resume-service';
 
 const USER = 'u1';
+
+/** Análise pronta, com uma ação da conferência do arquivo (fica de fora do pedido à IA). */
+const ANALYSIS: ResumeAnalysis = {
+  id: 'a1',
+  documentId: 'd1',
+  status: 'ready',
+  failureCode: null,
+  targetRole: null,
+  doneActions: [],
+  createdAt: new Date(0),
+  result: {
+    score: 80,
+    strengths: ['Boa variedade de tecnologias'],
+    improvements: ['Faltam métricas de impacto'],
+    missingKeywords: ['Data Governance'],
+    competitivePosition: 'Perfil júnior promissor.',
+    sections: [
+      {
+        key: 'ats',
+        score: 90,
+        analysis: 'Arquivo legível.',
+        breakdown: [],
+        tip: null,
+        actions: [{ id: 'ats-1', text: 'Use uma fonte padrão' }],
+      },
+      {
+        key: 'summary',
+        score: 70,
+        analysis: 'Resumo genérico.',
+        breakdown: [],
+        tip: null,
+        actions: [{ id: 'summary-1', text: 'Adicione o cargo desejado no início do resumo' }],
+      },
+    ],
+  },
+};
 const EXPERIENCE: ProfileFact = {
   id: 'e1',
   type: 'experience',
@@ -29,6 +66,7 @@ function memoryRepo(initial: Resume[] = []) {
         content: null,
         failureCode: null,
         ...options,
+        analysisId: options.analysisId ?? null,
         approvedAt: null,
         createdAt: new Date(0),
       };
@@ -94,6 +132,7 @@ describe('GenerateResume', () => {
     failureCode: null,
     language: 'pt',
     jobId: null,
+    analysisId: null,
     approvedAt: null,
     createdAt: new Date(0),
   };
@@ -105,6 +144,7 @@ describe('GenerateResume', () => {
       output?: ResumeOutput;
       others?: Resume[];
       job?: Job | null;
+      analysis?: ResumeAnalysis | null;
       resume?: Partial<Resume>;
     } = {},
   ) {
@@ -126,9 +166,10 @@ describe('GenerateResume', () => {
       resumes: repo,
       facts: { list: async () => o.facts ?? [EXPERIENCE] },
       jobs: { find: async () => o.job ?? null },
+      analyses: { find: async () => o.analysis ?? null },
       consents: consent(o.consent ?? true),
       ai,
-      prompt: generateResumeV3,
+      prompt: generateResumeV4,
       quota: { refund },
       generations: {
         record: async (e) => {
@@ -158,9 +199,30 @@ describe('GenerateResume', () => {
     expect(bullets.map((b) => b.status)).toEqual(['grounded', 'suggested']);
     expect(generations[0]).toMatchObject({
       task: 'generate_resume',
-      usage: { promptId: 'generate_resume', promptVersion: 3 },
+      usage: { promptId: 'generate_resume', promptVersion: 4 },
       validation: { grounded: 1, suggested: 1, discardedBullets: 0 },
     });
+  });
+
+  it('com uma análise, envia à IA as recomendações, sem a conferência do arquivo', async () => {
+    const { run, ai } = setup({ analysis: ANALYSIS, resume: { analysisId: 'a1' } });
+    await expect(run()).resolves.toBe('draft');
+    expect(ai.calls[0]?.promptInput).toMatchObject({
+      analysis: {
+        improvements: ['Faltam métricas de impacto'],
+        missingKeywords: ['Data Governance'],
+        actions: [
+          { section: 'summary', actions: ['Adicione o cargo desejado no início do resumo'] },
+        ],
+      },
+    });
+    expect(JSON.stringify(ai.calls[0]?.promptInput)).not.toContain('Use uma fonte padrão');
+  });
+
+  it('sem análise, ou se ela foi apagada, gera como antes', async () => {
+    const apagada = setup({ analysis: null, resume: { analysisId: 'a1' } });
+    await expect(apagada.run()).resolves.toBe('draft');
+    expect(apagada.ai.calls[0]?.promptInput).not.toHaveProperty('analysis');
   });
 
   it('envia à IA os fatos, sem os trechos do documento original', async () => {
@@ -185,6 +247,7 @@ describe('GenerateResume', () => {
       failureCode: null,
       language: 'pt',
       jobId: null,
+      analysisId: null,
       createdAt: new Date(0),
       content: {
         summary: [bullet({ text: 'Sou apaixonada por tecnologia.', status: 'removed' })],
@@ -256,6 +319,7 @@ describe('GenerateResume', () => {
       status: 'draft',
       language: 'pt',
       jobId: null,
+      analysisId: null,
       approvedAt: null,
       failureCode: null,
       createdAt: new Date(0),
@@ -343,6 +407,7 @@ describe('ResumeService', () => {
       queueFails?: boolean;
       initial?: Resume[];
       jobs?: Job[];
+      analyses?: ResumeAnalysis[];
     } = {},
   ) {
     const { repo, rows } = memoryRepo(o.initial);
@@ -359,6 +424,9 @@ describe('ResumeService', () => {
       audit,
       quota,
       { find: async (_u: string, id: string) => (o.jobs ?? []).find((j) => j.id === id) ?? null },
+      {
+        find: async (_u: string, id: string) => (o.analyses ?? []).find((a) => a.id === id) ?? null,
+      },
     );
     return { service, rows, addConfirmed, enqueue, quota };
   }
@@ -369,6 +437,7 @@ describe('ResumeService', () => {
     failureCode: null,
     language: 'pt',
     jobId: null,
+    analysisId: null,
     approvedAt: null,
     createdAt: new Date(0),
   });
@@ -393,6 +462,25 @@ describe('ResumeService', () => {
     ).rejects.toMatchObject({
       code: 'CONFLICT',
     });
+    expect(pending.quota.consume).not.toHaveBeenCalled();
+  });
+
+  it('guarda a análise que orienta a redação', async () => {
+    const { service, rows } = setup({ analyses: [ANALYSIS] });
+    const resume = await service.request(USER, { language: 'pt', jobId: null, analysisId: 'a1' });
+    expect(rows.get(resume.id)).toMatchObject({ analysisId: 'a1' });
+  });
+
+  it('recusa análise de outra pessoa ou que não terminou, sem gastar o limite', async () => {
+    const missing = setup({ analyses: [] });
+    await expect(
+      missing.service.request(USER, { language: 'pt', jobId: null, analysisId: 'a1' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    const pending = setup({ analyses: [{ ...ANALYSIS, status: 'processing', result: null }] });
+    await expect(
+      pending.service.request(USER, { language: 'pt', jobId: null, analysisId: 'a1' }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+    expect(missing.quota.consume).not.toHaveBeenCalled();
     expect(pending.quota.consume).not.toHaveBeenCalled();
   });
 

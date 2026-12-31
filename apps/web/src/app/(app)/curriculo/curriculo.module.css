@@ -487,45 +487,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-lg);
-  padding: var(--spacing-xl);
-  border-radius: var(--radius-card);
-  background: var(--color-bg-surface);
-}
-
-.generatingHead {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-md);
 }
 
 .generatingTitle {
   margin: 0 0 var(--spacing-xs);
   font-size: 1.25rem;
-}
-
-.spinner {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border: 3px solid var(--color-accent-subtle);
-  border-top-color: var(--color-accent-default);
-  border-radius: 50%;
-  animation: spin 0.9s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.generatingSteps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  margin: 0;
-  padding-left: var(--spacing-xl);
-  color: var(--color-text-secondary);
 }
 
 .paperSkeleton {
@@ -568,12 +534,6 @@
 
   .reviewAside .actionText {
     flex: 1 1 240px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation-duration: 3s;
   }
 }
 

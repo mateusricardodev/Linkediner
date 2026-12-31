@@ -20,6 +20,7 @@ export {
 export type { ResumeQueue, ResumeRepository } from './application/ports/resume-repository';
 export { ResumeService, type ItemDecision } from './application/resume-service';
 export {
+  analysisGuidance,
   GenerateResume,
   type GenerateOutcome,
   type GenerateResumeDeps,

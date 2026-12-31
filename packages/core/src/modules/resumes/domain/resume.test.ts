@@ -175,6 +175,7 @@ describe('collectCorrections', () => {
     failureCode: null,
     language: 'pt',
     jobId: null,
+    analysisId: null,
     approvedAt: null,
     createdAt: new Date(day * 86_400_000),
     content: {

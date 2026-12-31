@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { api, ApiError } from '../../lib/api';
 import {
   actionProgress,
@@ -15,7 +15,7 @@ import { formatDate } from '../../lib/documents';
 import { usePollWhile } from '../../lib/use-poll';
 import { useResource } from '../../lib/use-resource';
 import { Button, ButtonLink, Notice, ScoreRing, Skeleton } from '../ui';
-import { AnalysisProgress } from './analysis-progress';
+import { AnalysisProgress, useFinishPause } from './analysis-progress';
 import styles from './analysis.module.css';
 
 type Action = { id: string; text: string; done: boolean };
@@ -217,28 +217,8 @@ export interface AnalysisReportProps<S extends AnalysisSectionBase, A extends An
   sectionBodyExtra?: (section: S, analysis: A) => ReactNode;
   /** No fim do painel de próximos passos. */
   asideExtra?: (analysis: A) => ReactNode;
-}
-
-const FINISH_PAUSE_MS = 700;
-
-/**
- * Quando a análise passa de "processando" para "pronta" com a página aberta, segura a barra em
- * 100% por um instante antes de mostrar o resultado, para o fim não parecer um salto.
- */
-function useFinishPause(status: string | undefined) {
-  const [previous, setPrevious] = useState(status);
-  const [finishing, setFinishing] = useState(false);
-  // Na própria renderização (estado derivado), para o resultado não aparecer por um quadro antes.
-  if (status !== previous) {
-    setPrevious(status);
-    if (previous === 'processing' && status === 'ready') setFinishing(true);
-  }
-  useEffect(() => {
-    if (!finishing) return;
-    const timer = setTimeout(() => setFinishing(false), FINISH_PAUSE_MS);
-    return () => clearTimeout(timer);
-  }, [finishing]);
-  return finishing;
+  /** Ação principal no cabeçalho, como gerar o currículo com as correções. */
+  headerAction?: (analysis: A) => ReactNode;
 }
 
 /**
@@ -255,7 +235,7 @@ export function AnalysisReport<S extends AnalysisSectionBase, A extends Analysis
   const [open, setOpen] = useState<Set<string>>(() => new Set([props.defaultOpen]));
   const analysis = resource.data;
   usePollWhile(analysis?.status === 'processing', resource.reload, resource.data);
-  const finishing = useFinishPause(analysis?.status);
+  const finishing = useFinishPause(analysis?.status, 'processing', 'ready');
 
   if (resource.error && !analysis) {
     return (
@@ -345,7 +325,10 @@ export function AnalysisReport<S extends AnalysisSectionBase, A extends Analysis
             {analysis.targetRole ? ` como ${analysis.targetRole}` : ''}.
           </p>
         </div>
-        <span className={styles.date}>{formatDate(analysis.createdAt)}</span>
+        <div className={styles.headerAside}>
+          <span className={styles.date}>{formatDate(analysis.createdAt)}</span>
+          {props.headerAction?.(analysis)}
+        </div>
       </header>
       {!analysis.targetRole ? (
         <Notice>
