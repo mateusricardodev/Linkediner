@@ -42,6 +42,13 @@ envVarGroups:
         sync: false
       - key: STORAGE_SECRET_ACCESS_KEY
         sync: false
+      # Login com o Google (OAuth do Google Cloud). O retorno autorizado é
+      # {site}/v1/auth/callback/google. Sem as duas, o botão não funciona: deixe
+      # NEXT_PUBLIC_AUTH_PROVIDERS sem "google" na Vercel.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       # O provedor "fake" só responde nos testes, que programam a resposta: no servidor, toda
       # análise falha e fica tentando de novo por uns 20 minutos. Gemini gratuito só com dados
       # sintéticos (ADR 0004).

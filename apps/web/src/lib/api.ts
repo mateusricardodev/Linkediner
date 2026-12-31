@@ -14,6 +14,8 @@ const AUTH_MESSAGES: Record<string, string> = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'Já existe uma conta com este e-mail.',
   PASSWORD_TOO_SHORT: 'A senha precisa ter pelo menos 10 caracteres.',
   INVALID_EMAIL: 'Confira o e-mail informado.',
+  // O botão aparece pela configuração do site, mas a chave do provedor falta na API.
+  PROVIDER_NOT_FOUND: 'Este login ainda não está disponível. Entre com e-mail e senha.',
 };
 const GENERIC_MESSAGE = 'Algo deu errado. Tente de novo em instantes.';
 

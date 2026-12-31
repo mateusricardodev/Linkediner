@@ -3,16 +3,18 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { GoogleMark } from '../../components/google-mark';
 import { PasswordField } from '../../components/password-field';
 import { Button, Field, Notice } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
 import { safePath, WELCOME_PATH } from '../../lib/safe-path';
 import styles from './auth.module.css';
 
+/** Texto de cada botão. O do Google segue as regras de marca dele ("Continuar com o Google"). */
 const PROVIDER_LABELS: Record<string, string> = {
-  google: 'Google',
-  github: 'GitHub',
-  linkedin: 'LinkedIn',
+  google: 'Continuar com o Google',
+  github: 'Continuar com GitHub',
+  linkedin: 'Continuar com LinkedIn',
 };
 
 /** Só aparecem os provedores configurados na API. */
@@ -108,8 +110,10 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
                 full
                 disabled={busy}
                 onClick={() => void continueWith(provider)}
+                className={styles.providerButton}
               >
-                Continuar com {PROVIDER_LABELS[provider]}
+                {provider === 'google' ? <GoogleMark /> : null}
+                {PROVIDER_LABELS[provider]}
               </Button>
             ))}
           </div>
