@@ -12,6 +12,7 @@ const toResume = (c: UserCipher, r: typeof resumes.$inferSelect): Resume => ({
   status: r.status,
   language: r.language === 'en' ? 'en' : 'pt',
   jobId: r.jobId,
+  analysisId: r.analysisId,
   content: c.openJson<ResumeContent | null>(CONTENT, r.content) ?? null,
   failureCode: r.failureCode,
   approvedAt: r.approvedAt,
@@ -33,7 +34,13 @@ export class DrizzleResumeRepository implements ResumeRepository {
     return withUserContext(this.db, userId, async (tx) => {
       const [row] = await tx
         .insert(resumes)
-        .values({ id, userId, language: options.language, jobId: options.jobId })
+        .values({
+          id,
+          userId,
+          language: options.language,
+          jobId: options.jobId,
+          analysisId: options.analysisId ?? null,
+        })
         .returning();
       return toResume(c, row!);
     });

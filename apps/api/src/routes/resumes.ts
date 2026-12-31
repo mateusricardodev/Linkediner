@@ -50,7 +50,7 @@ export const resumeRoutes =
         schema: {
           tags,
           summary:
-            'Pede um currículo melhorado, geral ou para uma vaga salva, em português ou inglês. Exige o consentimento de processamento por IA',
+            'Pede um currículo melhorado, geral ou para uma vaga salva, em português ou inglês, opcionalmente orientado por uma análise de currículo pronta. Exige o consentimento de processamento por IA',
           response: { 202: ResumeDto, 409: ProblemDetails, 503: ProblemDetails, ...errors },
         },
       },
@@ -58,10 +58,14 @@ export const resumeRoutes =
         // Sem corpo, o pedido vale como antes: currículo geral em português.
         const parsed = CreateResumeBody.safeParse(req.body ?? {});
         if (!parsed.success) {
-          throw new AppError('VALIDATION_FAILED', 'Idioma ou vaga inválidos.');
+          throw new AppError('VALIDATION_FAILED', 'Idioma, vaga ou análise inválidos.');
         }
-        const { language, jobId } = parsed.data;
-        const resume = await deps.resumes.request(actorOf(req).userId, { language, jobId });
+        const { language, jobId, analysisId } = parsed.data;
+        const resume = await deps.resumes.request(actorOf(req).userId, {
+          language,
+          jobId,
+          analysisId,
+        });
         return reply.status(202).send(toDto(resume));
       },
     );

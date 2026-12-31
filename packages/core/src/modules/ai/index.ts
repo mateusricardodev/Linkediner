@@ -23,6 +23,7 @@ export { analyzeResumeV1 } from './prompts/analyze-resume/v1';
 export { generateResumeV1 } from './prompts/generate-resume/v1';
 export { generateResumeV2 } from './prompts/generate-resume/v2';
 export { generateResumeV3 } from './prompts/generate-resume/v3';
+export { generateResumeV4 } from './prompts/generate-resume/v4';
 export { tailorResumeV1 } from './prompts/tailor-resume/v1';
 export { tailorResumeV2 } from './prompts/tailor-resume/v2';
 export { coverLetterV1 } from './prompts/cover-letter/v1';

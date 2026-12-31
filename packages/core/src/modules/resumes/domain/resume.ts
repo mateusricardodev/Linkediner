@@ -72,6 +72,8 @@ export type ResumeLanguage = (typeof RESUME_LANGUAGES)[number];
 export interface ResumeOptions {
   language: ResumeLanguage;
   jobId: string | null;
+  /** Análise de currículo pronta cujas recomendações orientam a redação. */
+  analysisId?: string | null;
 }
 
 export interface Resume {
@@ -80,6 +82,8 @@ export interface Resume {
   language: ResumeLanguage;
   /** Vaga que orientou o que destacar. Nula no currículo geral, ou se a vaga foi apagada. */
   jobId: string | null;
+  /** Análise que orientou a redação. Nula se não partiu de uma, ou se a análise foi apagada. */
+  analysisId: string | null;
   content: ResumeContent | null;
   failureCode: string | null;
   approvedAt: Date | null;

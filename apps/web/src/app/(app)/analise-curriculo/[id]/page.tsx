@@ -9,6 +9,7 @@ import {
   resumeFailureMessage,
 } from '../../../../lib/resume-analysis';
 import type { ResumeAnalysis, ResumeAnalysisSection } from '../../../../lib/types';
+import { GenerateFromAnalysis } from './generate-from-analysis';
 
 export default function ResumeAnalysisPage() {
   const { id } = useParams<{ id: string }>();
@@ -29,6 +30,7 @@ export default function ResumeAnalysisPage() {
         failureMessage={resumeFailureMessage}
         anotherLabel="Analisar outro currículo"
         defaultOpen="ats"
+        headerAction={(analysis) => <GenerateFromAnalysis analysisId={analysis.id} />}
       />
     </SheetShell>
   );

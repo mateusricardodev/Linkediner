@@ -1,0 +1,26 @@
+/* Ação de gerar o currículo, no cabeçalho da análise (só tokens, ADR 0011). */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-xs);
+  max-width: 22rem;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    align-items: stretch;
+    max-width: none;
+  }
+
+  .note {
+    text-align: left;
+  }
+}

@@ -41,3 +41,4 @@ Formato: contexto, decisão, alternativas e consequências. Para mudar uma decis
 | 0035 | [Análise de currículo separada da geração](0035-analise-de-curriculo.md) | Proposto |
 | 0036 | [Gerar currículo em etapas](0036-gerar-curriculo-em-etapas.md) | Proposto |
 | 0037 | [Vagas do dia](0037-vagas-do-dia.md) | Proposto |
+| 0038 | [Currículo com as correções da análise](0038-curriculo-com-as-correcoes-da-analise.md) | Proposto |

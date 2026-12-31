@@ -280,6 +280,7 @@ export async function startTestApp(opts: { realQuota?: boolean; payments?: Payme
         audit,
         quota,
         jobRepository,
+        new DrizzleResumeAnalysisRepository(db, cipher),
       ),
       extraction: new ExtractionRequests(documentRepository, consents, queue, quota),
       linkedin: new LinkedinAnalysisService({

@@ -1,6 +1,7 @@
 import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { users } from './identity';
 import { jobs } from './jobs';
+import { resumeAnalyses } from './resume-analysis';
 
 export const resumeStatus = pgEnum('resume_status', ['generating', 'draft', 'approved', 'failed']);
 
@@ -17,6 +18,11 @@ export const resumes = pgTable(
     language: text().notNull().default('pt'),
     /** Vaga que orientou o que destacar. Nula no currículo geral. Apagar a vaga não apaga o currículo. */
     jobId: uuid().references(() => jobs.id, { onDelete: 'set null' }),
+    /**
+     * Análise de currículo cujas recomendações orientaram a redação. Nula quando o currículo não
+     * partiu de uma análise. Apagar a análise não apaga o currículo.
+     */
+    analysisId: uuid().references(() => resumeAnalyses.id, { onDelete: 'set null' }),
     content: jsonb().$type<unknown>(),
     /** Motivo da falha (código estável, sem conteúdo). */
     failureCode: text(),

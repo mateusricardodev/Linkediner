@@ -16,36 +16,48 @@ import {
 import type { AtsReport, Job, Resume } from '../../../../lib/types';
 import { usePollWhile } from '../../../../lib/use-poll';
 import { useResource } from '../../../../lib/use-resource';
+import { generationTips } from '../../../../lib/analysis-progress';
+import {
+  AnalysisProgress,
+  useFinishPause,
+} from '../../../../components/analysis/analysis-progress';
 import styles from '../curriculo.module.css';
 import { AtsPanel } from '../ats-panel';
 import { ResumeContentView } from '../resume-content';
 
-/** Enquanto a IA escreve: o que está acontecendo, sem barra de progresso inventada. */
-function GeneratingState({ description }: { description: string }) {
-  const steps = [
-    'Lemos as experiências, a formação e as competências confirmadas do seu perfil.',
-    'Escrevemos o resumo e os tópicos de cada experiência.',
-    'Conferimos cada frase com o seu perfil. O que não tiver fonte fica marcado para você decidir.',
-  ];
+/**
+ * Enquanto a IA escreve: a barra é uma estimativa pelo tempo e só completa quando o currículo fica
+ * pronto de verdade (lib/analysis-progress.ts). As frases dizem o que acontece com o pedido.
+ */
+function GeneratingState({
+  resume,
+  description,
+  done,
+}: {
+  resume: Resume;
+  description: string;
+  done: boolean;
+}) {
   return (
     <div className={styles.reviewLayout}>
       <div className={styles.reviewMain}>
-        <section className={styles.generatingCard} aria-live="polite">
-          <div className={styles.generatingHead}>
-            <span className={styles.spinner} aria-hidden />
-            <div>
-              <h2 className={styles.generatingTitle}>Escrevendo o seu currículo</h2>
-              <p className={styles.footnote}>
-                Leva alguns minutos. Você pode sair desta página: o currículo aparece em Gerar
-                currículo quando ficar pronto.
-              </p>
-            </div>
+        <section className={styles.generatingCard} aria-labelledby="escrevendo">
+          <div>
+            <h2 id="escrevendo" className={styles.generatingTitle}>
+              Escrevendo o seu currículo
+            </h2>
+            <p className={styles.footnote}>
+              Você pode sair desta página: o currículo aparece em Gerar currículo quando ficar
+              pronto.
+            </p>
           </div>
-          <ol className={styles.generatingSteps}>
-            {steps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
+          <AnalysisProgress
+            startedAt={resume.createdAt}
+            subject="currículo"
+            tips={generationTips(resume.analysisId !== null)}
+            label="Progresso da geração do seu currículo"
+            done={done}
+          />
         </section>
         <div className={styles.paperSkeleton} aria-hidden>
           <Skeleton width="45%" height={28} />
@@ -85,6 +97,7 @@ export default function ResumePage() {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   usePollWhile(resume?.status === 'generating', reload, resume);
+  const finishing = useFinishPause(resume?.status, 'generating', 'draft');
 
   // A conferência ATS depende do conteúdo: refaz a cada mudança do currículo.
   const hasContent = Boolean(resume?.content);
@@ -138,8 +151,12 @@ export default function ResumePage() {
           <Notice tone="danger">{error.message}</Notice>
         ) : !resume ? (
           <Skeleton height={240} />
-        ) : resume.status === 'generating' ? (
-          <GeneratingState description={resumeDescription(resume, jobs.data ?? [])} />
+        ) : resume.status === 'generating' || finishing ? (
+          <GeneratingState
+            resume={resume}
+            description={resumeDescription(resume, jobs.data ?? [])}
+            done={resume.status !== 'generating'}
+          />
         ) : resume.status === 'failed' ? (
           <div className={styles.failedCard}>
             <Notice tone="danger">{resumeFailureMessage(resume.failureCode)}</Notice>
@@ -154,7 +171,11 @@ export default function ResumePage() {
                   void run('retry', async () => {
                     const next = await api<Resume>('/v1/resumes', {
                       method: 'POST',
-                      body: { language: resume.language, jobId: resume.jobId },
+                      body: {
+                        language: resume.language,
+                        jobId: resume.jobId,
+                        analysisId: resume.analysisId,
+                      },
                     });
                     router.replace(`/curriculo/${next.id}`);
                   })
@@ -169,7 +190,7 @@ export default function ResumePage() {
           </div>
         ) : null}
 
-        {resume?.content ? (
+        {resume?.content && !finishing ? (
           <div className={styles.reviewLayout}>
             <div className={styles.reviewMain}>
               <ResumeContentView

@@ -19,6 +19,7 @@ const resume = (status: Resume['status']): Resume => ({
   failureCode: null,
   language: 'pt',
   jobId: null,
+  analysisId: null,
   approvedAt: status === 'approved' ? new Date(0) : null,
   createdAt: new Date(0),
 });

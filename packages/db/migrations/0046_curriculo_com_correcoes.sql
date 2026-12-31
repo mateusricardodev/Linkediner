@@ -1,0 +1,2 @@
+ALTER TABLE "resumes" ADD COLUMN "analysis_id" uuid;--> statement-breakpoint
+ALTER TABLE "resumes" ADD CONSTRAINT "resumes_analysis_id_resume_analyses_id_fk" FOREIGN KEY ("analysis_id") REFERENCES "public"."resume_analyses"("id") ON DELETE set null ON UPDATE no action;

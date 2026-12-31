@@ -256,6 +256,7 @@ const app = await buildServer({
       audit,
       quota,
       jobRepository,
+      new DrizzleResumeAnalysisRepository(database.db, cipher),
     ),
     accountDeletion: new AccountDeletionService(
       new DrizzleAccountDeletionRepository(database.db),
