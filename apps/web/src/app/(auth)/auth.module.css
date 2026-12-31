@@ -77,6 +77,34 @@
   background: var(--color-border-separator);
 }
 
+/* Formulário de Entrar e Criar conta, na coluna da direita do layout (entrada). */
+.authForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2xl);
+}
+
+/* Botão principal em pílula, como na landing. */
+.form .submit {
+  min-height: 3rem;
+  margin-top: var(--spacing-xs);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-glow);
+  font-size: 1.0625rem;
+}
+
+.legal {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-line);
+}
+
+.legal a {
+  color: var(--color-text-accent);
+  font-weight: 500;
+}
+
 .footer {
   margin: 0;
   text-align: center;

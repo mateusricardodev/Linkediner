@@ -24,6 +24,10 @@
       "deep": {
         "$type": "color",
         "$value": "{primitive.black}"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{primitive.night.raised}"
       }
     },
     "text": {

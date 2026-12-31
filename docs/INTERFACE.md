@@ -29,6 +29,7 @@ Os valores e os contrastes medidos estão no [ADR 0011](adr/0011-design-tokens.m
 | Papel | Token | Claro | Escuro |
 |---|---|---|---|
 | Fundo / cartão | `color.bg.canvas` / `color.bg.surface` | `#F3EEE3` / `#FFFDF8` | `#111111` / `#1B1B1A` |
+| Marcador das abas e do controle segmentado | `color.bg.raised` | `#FFFDF8` | `#3A3834` (texto principal 10,11:1, secundário 5,30:1) |
 | Palcos da landing | `color.bg.deep` / `color.bg.stage` | palco escuro preto / `#F3EEE3` | `#000000` / `#111111` |
 | Texto | `color.text.primary` / `secondary` / `tertiary` | `#111111` / `#4D4A44` / `#6B655A` | `#F3EEE3` / `#B5AE9F` / `#8F887A` |
 | Botão com texto | `color.accent.fill` | `#2F6BFE` (4,51:1) | `#2F6BFE` (4,51:1) |
@@ -74,6 +75,13 @@ Os utilitários ficam em `packages/ui/src/motion.css` (`@linkediner/ui/motion.cs
 - O controle segmentado é um grupo de rádios: as setas do teclado trocam de opção.
 - Link para pular ao conteúdo na landing, foco visível em tudo que se clica e rolagem suave com `scroll-padding-top` (desligada com "reduzir movimento").
 - O X de cada folha diz para onde volta ("Voltar para Vagas").
+
+## Entrar e Criar conta
+
+- As duas telas dividem um layout (`apps/web/src/app/(auth)/(entrada)/layout.tsx`), para as abas Entrar e Criar conta continuarem montadas na troca. O marcador desliza de uma para a outra, como o controle segmentado. Cada aba é um link com o seu endereço (`/entrar` e `/criar-conta`), e o `next` segue junto.
+- **No computador**, o palco escuro da landing fica à esquerda, dentro da página (não ocupa a tela inteira). Ele tem o título de vitrine e o celular com a tela inicial do app (`AppHomePreview`, com dados fictícios), que sobe da borda de baixo do palco. O formulário fica à direita, alinhado pelo topo, para o título não pular na troca de aba. O palco cabe na altura da janela.
+- **No celular**, só o formulário.
+- Campos: Nome completo (só em Criar conta), E-mail e Senha, com o botão de mostrar a senha (`PasswordField`). O botão principal é em pílula, como na landing.
 
 ## Layout no celular e no computador
 
