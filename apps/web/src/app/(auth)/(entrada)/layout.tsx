@@ -7,8 +7,8 @@ import styles from './entrada.module.css';
 
 /**
  * Entrar e Criar conta dividem este layout, para as abas ficarem montadas na troca e o marcador
- * deslizar de uma para a outra. Na esquerda, o palco escuro da landing com a tela inicial do app no
- * celular (dados fictícios); na direita, o formulário. No celular, só o formulário.
+ * deslizar de uma para a outra. Na esquerda, o palco escuro da landing: o texto e, ao lado, o celular
+ * inteiro com a tela inicial do app (dados fictícios); na direita, o formulário. No celular, só o formulário.
  */
 export default function EntradaLayout({ children }: { children: ReactNode }) {
   return (
@@ -25,11 +25,13 @@ export default function EntradaLayout({ children }: { children: ReactNode }) {
       <main id="conteudo" className={styles.grid}>
         <section data-stage="dark" className={styles.showcase} aria-label="Prévia do app">
           <span aria-hidden className={styles.glow} />
-          <p className={styles.eyebrow}>Para profissionais de tecnologia</p>
-          <p className={`display ${styles.showcaseTitle}`}>
-            Seu currículo pronto para os filtros de recrutamento.
-          </p>
-          <p className={styles.caption}>Exemplo com dados fictícios.</p>
+          <div className={styles.showcaseText}>
+            <p className={styles.eyebrow}>Para profissionais de tecnologia</p>
+            <p className={`display ${styles.showcaseTitle}`}>
+              Seu currículo pronto para os filtros de recrutamento.
+            </p>
+            <p className={styles.caption}>Exemplo com dados fictícios.</p>
+          </div>
           <div className={styles.phone}>
             <Phone title="Início">
               <AppHomePreview />
