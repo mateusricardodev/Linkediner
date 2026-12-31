@@ -42,10 +42,22 @@ envVarGroups:
         sync: false
       - key: STORAGE_SECRET_ACCESS_KEY
         sync: false
+      # O provedor "fake" só responde nos testes, que programam a resposta: no servidor, toda
+      # análise falha e fica tentando de novo por uns 20 minutos. Gemini gratuito só com dados
+      # sintéticos (ADR 0004).
       - key: AI_PROVIDER
-        value: fake
+        value: gemini
       - key: AI_TIER
         value: free
+      # Chave do Google AI Studio: preencha no painel do Render.
+      - key: GEMINI_API_KEY
+        sync: false
+      # Nomes de modelo mudam: confira a documentação do Gemini e rode a avaliação ao trocar.
+      - key: AI_MODEL_EXTRACT
+        value: gemini-3.5-flash-lite
+      # Reservas para quando o modelo principal estiver sobrecarregado (429/5xx).
+      - key: AI_MODEL_FALLBACK
+        value: gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-flash-lite-latest
 
 services:
   # Um serviço só, no plano gratuito: o Render não tem worker gratuito, então a API e o worker

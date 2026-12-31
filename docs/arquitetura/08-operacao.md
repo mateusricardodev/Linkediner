@@ -77,6 +77,8 @@ O CI roda lint, typecheck, testes de unidade, integração e arquitetura em todo
 
 **Ambiente público atual (staging):** web na Vercel, API e worker num serviço só do Render (plano gratuito, `scripts/render-start.sh`) ([`render.yaml`](../../render.yaml)), Postgres no Neon e storage no Cloudflare R2, todos nos EUA (leste). Dados só sintéticos, como todo staging.
 
+- **IA:** Gemini no plano gratuito (`AI_PROVIDER=gemini`, `GEMINI_API_KEY` no painel). O `FakeAiProvider` não serve no servidor: ele só responde ao que um teste programa, então toda análise falharia e ficaria tentando de novo por uns 20 minutos.
+
 - **Um domínio só:** a Vercel repassa `/v1/*` para a API (`API_PROXY_TARGET`, em `apps/web/next.config.ts`). Assim o cookie de sessão é do próprio site. Com a API em outro domínio, o navegador bloquearia o cookie. Por isso `WEB_ORIGIN`, `API_PUBLIC_URL` e `NEXT_PUBLIC_API_URL` recebem o endereço do site, e os retornos de OAuth ficam em `{site}/v1/auth/callback/{provedor}`.
 - **Banco junto com o código:** cada merge na `main` dispara o deploy na Vercel e no Render. O build da API roda `pnpm db:migrate` antes de subir a versão nova. Se a migração falhar, o deploy para e a versão anterior continua no ar. As migrações seguem a regra de expandir e depois contrair, porque o worker pode subir alguns segundos antes ou depois da API.
 - **Neon:** use a conexão direta (host sem `-pooler`), porque o pg-boss precisa de sessão. O worker consulta a fila o tempo todo e mantém o banco acordado: acompanhe as horas de computação do plano.
