@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError } from '../../lib/api';
 import {
   actionProgress,
@@ -15,6 +15,7 @@ import { formatDate } from '../../lib/documents';
 import { usePollWhile } from '../../lib/use-poll';
 import { useResource } from '../../lib/use-resource';
 import { Button, ButtonLink, Notice, ScoreRing, Skeleton } from '../ui';
+import { AnalysisProgress } from './analysis-progress';
 import styles from './analysis.module.css';
 
 type Action = { id: string; text: string; done: boolean };
@@ -218,6 +219,28 @@ export interface AnalysisReportProps<S extends AnalysisSectionBase, A extends An
   asideExtra?: (analysis: A) => ReactNode;
 }
 
+const FINISH_PAUSE_MS = 700;
+
+/**
+ * Quando a análise passa de "processando" para "pronta" com a página aberta, segura a barra em
+ * 100% por um instante antes de mostrar o resultado, para o fim não parecer um salto.
+ */
+function useFinishPause(status: string | undefined) {
+  const [previous, setPrevious] = useState(status);
+  const [finishing, setFinishing] = useState(false);
+  // Na própria renderização (estado derivado), para o resultado não aparecer por um quadro antes.
+  if (status !== previous) {
+    setPrevious(status);
+    if (previous === 'processing' && status === 'ready') setFinishing(true);
+  }
+  useEffect(() => {
+    if (!finishing) return;
+    const timer = setTimeout(() => setFinishing(false), FINISH_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [finishing]);
+  return finishing;
+}
+
 /**
  * Detalhe de uma análise, no modelo do Linkelyzer: nota geral, resumo, uma seção recolhível por
  * parte e o painel de próximos passos com o checklist salvo.
@@ -232,6 +255,7 @@ export function AnalysisReport<S extends AnalysisSectionBase, A extends Analysis
   const [open, setOpen] = useState<Set<string>>(() => new Set([props.defaultOpen]));
   const analysis = resource.data;
   usePollWhile(analysis?.status === 'processing', resource.reload, resource.data);
+  const finishing = useFinishPause(analysis?.status);
 
   if (resource.error && !analysis) {
     return (
@@ -243,31 +267,35 @@ export function AnalysisReport<S extends AnalysisSectionBase, A extends Analysis
   }
   if (!analysis) return <Skeleton height={320} />;
 
+  if (analysis.status === 'processing' || (finishing && analysis.status === 'ready')) {
+    return (
+      <div className={styles.page}>
+        <header className={styles.header}>
+          <h1 className={styles.title}>Analisando o seu {subject}…</h1>
+          <p className={styles.subtitle}>Leva cerca de um minuto. Esta página atualiza sozinha.</p>
+        </header>
+        <AnalysisProgress
+          startedAt={analysis.createdAt}
+          subject={subject}
+          done={analysis.status === 'ready'}
+        />
+      </div>
+    );
+  }
+
   if (analysis.status !== 'ready' || !analysis.result) {
     return (
       <div className={styles.page}>
         <header className={styles.header}>
-          <h1 className={styles.title}>
-            {analysis.status === 'processing'
-              ? `Analisando o seu ${subject}…`
-              : 'A análise não terminou'}
-          </h1>
-          <p className={styles.subtitle}>
-            {analysis.status === 'processing'
-              ? 'Leva cerca de um minuto. Esta página atualiza sozinha.'
-              : props.failureMessage(analysis.failureCode)}
-          </p>
+          <h1 className={styles.title}>A análise não terminou</h1>
+          <p className={styles.subtitle}>{props.failureMessage(analysis.failureCode)}</p>
         </header>
-        {analysis.status === 'processing' ? (
-          <Skeleton height={240} />
-        ) : (
-          <RetryActions
-            documentId={analysis.documentId}
-            endpoint={endpoint}
-            listHref={listHref}
-            anotherLabel={props.anotherLabel}
-          />
-        )}
+        <RetryActions
+          documentId={analysis.documentId}
+          endpoint={endpoint}
+          listHref={listHref}
+          anotherLabel={props.anotherLabel}
+        />
       </div>
     );
   }

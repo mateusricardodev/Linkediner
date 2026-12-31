@@ -83,6 +83,12 @@ Os utilitários ficam em `packages/ui/src/motion.css` (`@linkediner/ui/motion.cs
 - **No celular**, só o formulário.
 - Campos: Nome completo (só em Criar conta), E-mail e Senha, com o botão de mostrar a senha (`PasswordField`). O botão principal é em pílula, como na landing.
 
+## Espera da análise
+
+- Enquanto a análise de currículo ou de LinkedIn roda, o cartão mostra uma frase por vez (trocam a cada 4,5 s) e uma barra em pílula, no azul do botão principal (`AnalysisProgress`).
+- A API só diz "processando" ou "pronta", então a barra é uma estimativa pelo tempo desde a criação (`lib/analysis-progress.ts`): chega perto de 90% em um minuto e não passa de 97% sozinha. Só completa 100% quando a análise fica pronta, e segura esse estado por 0,7 s antes do resultado.
+- As frases dizem só o que o produto faz de verdade. Com "reduzir movimento", a barra e as frases trocam sem animação.
+
 ## Layout no celular e no computador
 
 - **No iPhone**, o conteúdo respeita as áreas seguras: uma película na cor do fundo fica sob a barra de status, e a barra de abas e o rodapé das folhas usam `env(safe-area-inset-bottom)`. Com o teclado aberto, o rodapé das folhas sai da frente dos campos.
