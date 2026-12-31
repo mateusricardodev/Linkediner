@@ -77,6 +77,7 @@ O CI roda lint, typecheck, testes de unidade, integração e arquitetura em todo
 
 **Ambiente público atual (staging):** web na Vercel, API e worker num serviço só do Render (plano gratuito, `scripts/render-start.sh`) ([`render.yaml`](../../render.yaml)), Postgres no Neon e storage no Cloudflare R2, todos nos EUA (leste). Dados só sintéticos, como todo staging.
 
+- **Login com o Google:** cliente OAuth do tipo "Aplicativo da Web" no Google Cloud, com a origem `{site}` e o retorno `{site}/v1/auth/callback/google`. Os escopos são os básicos (`openid`, `email`, `profile`), que não pedem verificação do Google. `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` ficam no Render. Na Vercel, `NEXT_PUBLIC_AUTH_PROVIDERS=google`, do tipo Config, liga o botão; vale a partir do próximo deploy. Uma conta com senha e o mesmo e-mail não é ligada à do Google (ADR 0027): a tela pede para entrar com a senha.
 - **IA:** Gemini no plano gratuito (`AI_PROVIDER=gemini`, `GEMINI_API_KEY` no painel). O `FakeAiProvider` não serve no servidor: ele só responde ao que um teste programa, então toda análise falharia e ficaria tentando de novo por uns 20 minutos.
 
 - **Um domínio só:** a Vercel repassa `/v1/*` para a API (`API_PROXY_TARGET`, em `apps/web/next.config.ts`). Assim o cookie de sessão é do próprio site. Com a API em outro domínio, o navegador bloquearia o cookie. Por isso `WEB_ORIGIN`, `API_PUBLIC_URL` e `NEXT_PUBLIC_API_URL` recebem o endereço do site, e os retornos de OAuth ficam em `{site}/v1/auth/callback/{provedor}`.

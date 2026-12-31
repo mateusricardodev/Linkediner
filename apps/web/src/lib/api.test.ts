@@ -60,6 +60,11 @@ describe('cliente da API', () => {
     await expect(api('/v1/auth/x')).rejects.toThrow('Algo deu errado');
   });
 
+  it('login social sem a chave do provedor na API dá um aviso claro', async () => {
+    respond(404, { code: 'PROVIDER_NOT_FOUND', message: 'Provider not found' });
+    await expect(api('/v1/auth/sign-in/social')).rejects.toThrow('ainda não está disponível');
+  });
+
   it('sem conexão, dá um erro próprio', async () => {
     vi.stubGlobal(
       'fetch',
