@@ -1,4 +1,5 @@
 export {
+  CLIENT_IP_HEADER,
   createAuth,
   resolveActor,
   stripProviderTokens,
