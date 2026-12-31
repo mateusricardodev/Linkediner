@@ -92,12 +92,14 @@
   font-size: var(--type-footnote-size);
 }
 
-/* O celular sobe da borda de baixo do palco: a parte de baixo fica cortada de propósito. */
+/*
+ * O celular aparece inteiro, como no topo da landing. A moldura tem altura de 2,07 × a largura,
+ * então a largura sai da altura que sobra no palco: ele nunca passa da borda de baixo.
+ */
 .phone {
   flex: none;
-  width: 17rem;
-  margin: auto auto -9rem;
-  padding-top: 2.5rem;
+  width: min(20rem, var(--phone-room) / 2.1);
+  margin-inline: auto;
 }
 
 /* ---------- Formulário ---------- */
@@ -188,7 +190,7 @@
   }
 
   .grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: 3rem;
     padding-bottom: 2.5rem;
   }
@@ -199,18 +201,58 @@
     padding-top: clamp(2rem, 12vh, 7.5rem);
   }
 
+  /*
+   * Até 1280 px não cabe texto e celular lado a lado: o palco mostra só o celular inteiro (o título já
+   * está no formulário). O palco tem altura mínima para o celular não ficar estreito a ponto de cortar
+   * o conteúdo da tela; em janelas muito baixas, a página rola um pouco.
+   */
   .showcase {
+    --stage-height: max(43rem, 100dvh - 4.25rem - 2.5rem);
+    --phone-room: calc(var(--stage-height) - 2 * 2.5rem);
     position: relative;
     isolation: isolate;
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    /* Cabe na janela: a página não rola no computador. */
-    height: calc(100dvh - 4.25rem - 2.5rem);
-    min-height: 34rem;
-    padding: 3rem 3rem 0;
+    height: var(--stage-height);
+    padding: 2.5rem 3rem;
     border-radius: 2.5rem;
     background: var(--color-bg-deep);
     color: var(--color-text-primary);
+  }
+
+  .showcaseText {
+    display: none;
+  }
+}
+
+/* Computador largo: o palco cresce e o celular fica ao lado do texto. */
+@media (min-width: 1280px) {
+  .top,
+  .grid {
+    max-width: 90rem;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+
+  .showcaseText {
+    display: block;
+  }
+
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2.5rem;
+    padding-inline: 3.5rem;
+  }
+
+  .glow {
+    left: 72%;
+    top: 50%;
   }
 }

@@ -79,7 +79,7 @@ Os utilitários ficam em `packages/ui/src/motion.css` (`@linkediner/ui/motion.cs
 ## Entrar e Criar conta
 
 - As duas telas dividem um layout (`apps/web/src/app/(auth)/(entrada)/layout.tsx`), para as abas Entrar e Criar conta continuarem montadas na troca. O marcador desliza de uma para a outra, como o controle segmentado. Cada aba é um link com o seu endereço (`/entrar` e `/criar-conta`), e o `next` segue junto.
-- **No computador**, o palco escuro da landing fica à esquerda, dentro da página (não ocupa a tela inteira). Ele tem o título de vitrine e o celular com a tela inicial do app (`AppHomePreview`, com dados fictícios), que sobe da borda de baixo do palco. O formulário fica à direita, alinhado pelo topo, para o título não pular na troca de aba. O palco cabe na altura da janela.
+- **No computador**, o palco escuro da landing fica à esquerda, dentro da página (não ocupa a tela inteira). A partir de 1280 px, ele tem o título de vitrine e, ao lado, o celular inteiro com a tela inicial do app (`AppHomePreview`, com dados fictícios), como no topo da landing. Entre 1024 e 1280 px, o palco mostra só o celular. A largura do celular sai da altura do palco, para ele nunca passar da borda de baixo; o palco cabe na altura da janela e tem altura mínima, para a tela do celular não ficar estreita. O formulário fica à direita, alinhado pelo topo, para o título não pular na troca de aba.
 - **No celular**, só o formulário.
 - Campos: Nome completo (só em Criar conta), E-mail e Senha, com o botão de mostrar a senha (`PasswordField`). O botão principal é em pílula, como na landing.
 
