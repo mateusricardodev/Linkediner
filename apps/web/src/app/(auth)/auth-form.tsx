@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { PasswordField } from '../../components/password-field';
 import { Button, Field, Notice } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
 import { safePath } from '../../lib/safe-path';
@@ -128,10 +129,9 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           <Field label="Nome" name="name" autoComplete="name" required maxLength={120} />
         ) : null}
         <Field label="E-mail" name="email" type="email" autoComplete="email" required />
-        <Field
+        <PasswordField
           label="Senha"
           name="password"
-          type="password"
           autoComplete={signUp ? 'new-password' : 'current-password'}
           required
           minLength={signUp ? 10 : undefined}
