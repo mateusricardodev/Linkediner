@@ -1,0 +1,81 @@
+/* Espera da análise: frases que se revezam e a barra de progresso em pílula (só tokens, ADR 0011). */
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-2xl);
+  min-height: 280px;
+  padding: var(--spacing-2xl);
+  border: 1px solid var(--color-border-separator);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-surface);
+}
+
+/* Linhas reservadas (três no celular, duas a partir de 640 px): a troca de frase não mexe na barra. */
+.tip {
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(3 * 1.4em);
+  margin: 0;
+  max-width: 32ch;
+  font-size: var(--type-title-3-size);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-fill);
+}
+
+/* A cor do botão Analisar currículo. */
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-accent-fill);
+}
+
+.value {
+  min-width: 3.5ch;
+  color: var(--color-text-secondary);
+  font-size: var(--type-subheadline-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+
+@media (min-width: 640px) {
+  .tip {
+    min-height: calc(2 * 1.4em);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    transition: transform 600ms var(--motion-ease-out-soft);
+  }
+
+  .tip {
+    animation: tip-in var(--motion-duration-lg) var(--motion-ease-out-soft) backwards;
+  }
+
+  @keyframes tip-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
