@@ -67,6 +67,9 @@ export function socialProvidersFrom(config: AuthDeps['config']) {
  * Autenticação com Better Auth (ADR 0009): sessões no nosso Postgres, cookies HttpOnly,
  * senha com Argon2id, OAuth com escopo mínimo e sem guardar tokens de terceiros.
  */
+/** Cabeçalho com o IP do cliente, que a API preenche antes de chamar o better-auth. */
+export const CLIENT_IP_HEADER = 'x-linkediner-client-ip';
+
 export function createAuth({ db, config, audit, pseudonymize }: AuthDeps) {
   const deployed = config.NODE_ENV === 'staging' || config.NODE_ENV === 'production';
 
@@ -110,6 +113,10 @@ export function createAuth({ db, config, audit, pseudonymize }: AuthDeps) {
     // Em teste, o better-auth vê todo cliente como 127.0.0.1 e limita a 3 cadastros a cada 10 s.
     rateLimit: { enabled: config.NODE_ENV !== 'test', window: 60, max: 30 },
     advanced: {
+      // Atrás da Vercel e do Render, o x-forwarded-for chega com vários IPs e o better-auth não
+      // escolhe nenhum: todo mundo cairia num limite só por rota. A API resolve o IP do cliente
+      // (trustProxy do Fastify) e o repassa neste cabeçalho, sempre sobrescrito por ela.
+      ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
       useSecureCookies: deployed,
       cookiePrefix: 'linkediner',
       database: { generateId: () => newId() },

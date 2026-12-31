@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { AnyFastifyInstance } from '../types';
-import { resolveActor, type Actor, type Auth } from '@linkediner/core/identity';
+import { CLIENT_IP_HEADER, resolveActor, type Actor, type Auth } from '@linkediner/core/identity';
 import { AppError } from '@linkediner/core/shared';
 
 declare module 'fastify' {
@@ -9,12 +9,15 @@ declare module 'fastify' {
   }
 }
 
+/** Cabeçalhos para o better-auth, com o IP do cliente que o Fastify resolveu (ver trustProxy). */
 export function toFetchHeaders(req: FastifyRequest): Headers {
   const headers = new Headers();
   for (const [key, value] of Object.entries(req.headers)) {
     if (Array.isArray(value)) value.forEach((v) => headers.append(key, v));
     else if (value !== undefined) headers.set(key, String(value));
   }
+  // Sobrescreve o que o navegador tiver mandado: só vale o IP que o Fastify resolveu.
+  headers.set(CLIENT_IP_HEADER, req.ip);
   return headers;
 }
 
