@@ -1,4 +1,6 @@
 export const HOME_PATH = '/inicio';
+/** Primeira tela depois de criar a conta. */
+export const WELCOME_PATH = '/boas-vindas';
 
 /**
  * Destino depois do login. Só aceita caminho interno: um link como `?next=//site.example` não pode
