@@ -6,7 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { PasswordField } from '../../components/password-field';
 import { Button, Field, Notice } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
-import { safePath } from '../../lib/safe-path';
+import { safePath, WELCOME_PATH } from '../../lib/safe-path';
 import styles from './auth.module.css';
 
 const PROVIDER_LABELS: Record<string, string> = {
@@ -45,6 +45,8 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safePath(params.get('next'));
+  // Conta nova vai para as boas-vindas, a não ser que a pessoa tenha vindo de um link com destino.
+  const welcome = params.get('next') ? next : WELCOME_PATH;
   const [error, setError] = useState<string | null>(() => socialError(params.get('error')));
   const [busy, setBusy] = useState(false);
   const signUp = mode === 'sign-up';
@@ -64,7 +66,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
         },
       });
       // A área logada confere os consentimentos e manda para a tela deles, se faltar algum.
-      router.replace(next);
+      router.replace(signUp ? welcome : next);
     } catch (cause) {
       setError(errorMessage(cause));
       setBusy(false);
@@ -80,6 +82,8 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
         body: {
           provider,
           callbackURL: `${window.location.origin}${next}`,
+          // Na primeira entrada com Google ou LinkedIn, a conta é criada agora: boas-vindas.
+          newUserCallbackURL: `${window.location.origin}${welcome}`,
           // Em caso de erro, a pessoa volta para esta tela, e não para uma página da API.
           errorCallbackURL: `${window.location.origin}${window.location.pathname}?next=${encodeURIComponent(next)}`,
         },

@@ -83,6 +83,12 @@ Os utilitários ficam em `packages/ui/src/motion.css` (`@linkediner/ui/motion.cs
 - **No celular**, só o formulário.
 - Campos: Nome completo (só em Criar conta), E-mail e Senha, com o botão de mostrar a senha (`PasswordField`). O botão principal é em pílula, como na landing.
 
+## Boas-vindas
+
+- Depois de criar a conta (e-mail, ou a primeira entrada com Google ou LinkedIn, por `newUserCallbackURL`), a pessoa aceita os termos e cai em `/boas-vindas`, e não no Início. A tela agradece pelo nome e convida para a primeira análise de currículo, com três passos curtos.
+- "Fazer minha primeira análise" leva a `/analise-curriculo`. O X e o "Agora não" levam ao Início.
+- Se o cadastro veio de um link com destino (`?next=`), o destino vale e as boas-vindas não aparecem. O login de quem já tem conta nunca passa por elas.
+
 ## Espera da análise
 
 - Enquanto a análise de currículo ou de LinkedIn roda, o cartão mostra uma frase por vez (trocam a cada 4,5 s) e uma barra em pílula, no azul do botão principal (`AnalysisProgress`).
